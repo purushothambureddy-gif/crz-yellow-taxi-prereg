@@ -1,0 +1,233 @@
+{
+  "contract_version": "1.0.0",
+  "study_id": "CRZ-YELLOW-2025-PREREG-V1",
+  "inputs": {
+    "raw_trip_records": {
+      "required_columns": [
+        "VendorID",
+        "tpep_pickup_datetime",
+        "tpep_dropoff_datetime",
+        "trip_distance",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "PULocationID",
+        "DOLocationID",
+        "payment_type",
+        "fare_amount",
+        "tip_amount",
+        "total_amount"
+      ],
+      "column_aliases": {
+        "Airport_fee": "airport_fee"
+      },
+      "must_fail_fast_on_missing_required": true,
+      "min_rows": 1
+    }
+  },
+  "outputs": {
+    "attrition_table.csv": {
+      "required_columns": [
+        "step_order",
+        "rule_id",
+        "rule_name",
+        "n_input",
+        "n_excluded",
+        "n_remaining",
+        "pct_excluded_of_input",
+        "pct_retained_of_raw"
+      ],
+      "exact_rule_order": [
+        "RAW",
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "invariants": [
+        "n_input == n_excluded + n_remaining for every row",
+        "n_remaining of step i == n_input of step i+1",
+        "n_remaining is monotonically non-increasing",
+        "raw_count == final_retained + sum(n_excluded for E01..E12)"
+      ]
+    },
+    "panel_processed.csv": {
+      "required_columns": [
+        "cohort",
+        "PULocationID",
+        "local_date",
+        "mta_period",
+        "is_cbd",
+        "is_post",
+        "is_peak",
+        "is_holiday",
+        "is_outer_borough",
+        "donut_adjacent",
+        "n_trips",
+        "n_card_trips",
+        "mean_log_speed",
+        "mean_speed_mph",
+        "mean_min_per_mile",
+        "mean_tip_share",
+        "log1p_n_trips"
+      ],
+      "unique_key": ["cohort", "PULocationID", "local_date", "mta_period"],
+      "invariants": [
+        "mta_period in {'PEAK', 'OFFPEAK'}",
+        "is_cbd in {0, 1}, is_post in {0, 1}, is_peak in {0, 1}",
+        "n_trips >= 0 and n_card_trips >= 0 and n_card_trips <= n_trips",
+        "mean_log_speed is empty iff n_trips == 0",
+        "mean_tip_share is empty iff n_card_trips == 0",
+        "log1p_n_trips == log(n_trips + 1) within 1e-9",
+        "no BOUNDARY_BUFFER or EXCLUDED_SPECIAL zones present"
+      ]
+    },
+    "primary_results.json": {
+      "required_keys": [
+        "endpoint_id",
+        "outcome_column",
+        "n_obs",
+        "n_clusters_zone",
+        "n_clusters_date",
+        "df",
+        "estimate",
+        "se_cr1",
+        "se_two_way",
+        "ci_low",
+        "ci_high",
+        "t_stat",
+        "p_value",
+        "p_wild_bootstrap",
+        "tost_p_lower",
+        "tost_p_upper",
+        "tost_p_value",
+        "sesoi_log",
+        "mde_80",
+        "pct_change",
+        "pct_change_ci_low",
+        "pct_change_ci_high",
+        "baseline_cbd_sd",
+        "standardized_effect_sd",
+        "baseline_cbd_geom_mean_mph",
+        "implied_mph_change",
+        "decision",
+        "fwl_iterations",
+        "fwl_max_residual"
+      ],
+      "decision_enum": [
+        "SUBSTANTIVE_EFFECT",
+        "STATISTICALLY_NONZERO_AMBIGUOUS",
+        "EQUIVALENT_TO_NULL",
+        "INCONCLUSIVE"
+      ],
+      "invariants": [
+        "endpoint_id == 'P1'",
+        "df == n_clusters_zone - 1",
+        "ci_low <= estimate <= ci_high",
+        "0.0 <= p_value <= 1.0",
+        "0.0 <= p_wild_bootstrap <= 1.0",
+        "0.0 <= tost_p_value <= 1.0",
+        "tost_p_value == max(tost_p_lower, tost_p_upper) within 1e-12",
+        "se_cr1 > 0 and mde_80 > 0",
+        "fwl_max_residual < 1e-10"
+      ]
+    },
+    "secondary_results.json": {
+      "required_endpoint_ids": ["S1", "S2", "S3"],
+      "required_item_keys": [
+        "endpoint_id",
+        "outcome_column",
+        "n_obs",
+        "n_clusters_zone",
+        "df",
+        "estimate",
+        "se_cr1",
+        "ci_low",
+        "ci_high",
+        "t_stat",
+        "p_value",
+        "p_holm",
+        "reject_holm_05",
+        "standardized_effect_sd"
+      ],
+      "invariants": [
+        "exact endpoint set {S1, S2, S3}",
+        "p_holm >= p_value - 1e-12 for every endpoint",
+        "0.0 <= p_holm <= 1.0"
+      ]
+    },
+    "mechanism_results.json": {
+      "required_keys": [
+        "endpoint_id",
+        "term",
+        "n_obs",
+        "n_clusters_zone",
+        "df",
+        "estimate",
+        "se_cr1",
+        "ci_low",
+        "ci_high",
+        "t_stat",
+        "p_value"
+      ],
+      "invariants": [
+        "endpoint_id == 'M1'",
+        "ci_low <= estimate <= ci_high",
+        "0.0 <= p_value <= 1.0"
+      ]
+    },
+    "event_study.json": {
+      "required_keys": [
+        "reference_event_week",
+        "coefficients",
+        "pre_trend_wald_stat",
+        "pre_trend_df",
+        "pre_trend_p_value",
+        "pre_trend_pass_05"
+      ],
+      "invariants": [
+        "reference_event_week == -1",
+        "reference week entry has estimate == 0.0 and se_cr1 == 0.0",
+        "pre_trend_wald_stat >= 0.0",
+        "0.0 <= pre_trend_p_value <= 1.0"
+      ]
+    },
+    "robustness_results.json": {
+      "required_ids": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"],
+      "status_enum": ["OK", "SKIPPED_NO_DATA"],
+      "invariants": [
+        "all 8 robustness check IDs R1..R8 present",
+        "each entry with status=='OK' has finite estimate, se_cr1, p_value, and concordance_with_primary"
+      ]
+    },
+    "manifest.json": {
+      "required_keys": [
+        "study_id",
+        "plan_version",
+        "data_mode",
+        "input_path",
+        "input_sha256",
+        "analysis_plan_sha256",
+        "zone_classification_sha256",
+        "random_seed",
+        "python_version",
+        "numpy_version",
+        "scipy_version",
+        "run_timestamp_utc",
+        "contract_validation_passed"
+      ],
+      "data_mode_enum": ["synthetic", "real"],
+      "invariants": [
+        "contract_validation_passed is True",
+        "SHA-256 digests are 64 lowercase hex characters"
+      ]
+    }
+  }
+}

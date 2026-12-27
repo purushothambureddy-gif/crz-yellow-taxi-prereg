@@ -1,0 +1,15 @@
+{
+  "endpoint_id": "M1",
+  "term": "is_cbd:is_post:is_peak",
+  "n_obs": 8192,
+  "n_clusters_zone": 38,
+  "df": 37,
+  "offpeak_did_estimate": 0.0128232429,
+  "estimate": 0.049603244,
+  "se_cr1": 0.0037635926,
+  "ci_low": 0.041977481,
+  "ci_high": 0.057229007,
+  "t_stat": 13.17975905,
+  "p_value": 1.5073056773400614e-15,
+  "pct_diff_peak_vs_offpeak": 5.085408
+}

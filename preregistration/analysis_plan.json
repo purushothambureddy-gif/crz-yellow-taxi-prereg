@@ -1,0 +1,237 @@
+{
+  "study_id": "CRZ-YELLOW-2025-PREREG-V1",
+  "version": "1.0.0",
+  "locked_at_utc": "2026-12-27T13:53:00Z",
+  "status": "LOCKED_PRE_DATA",
+  "blinding_declaration": {
+    "real_outcome_data_inspected": false,
+    "real_trip_records_downloaded": false,
+    "metadata_only_sources": [
+      "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "https://new.mta.info/project/cbd-tolling-program"
+    ],
+    "zone_lookup_normalized_sha256": "5e8f5ff10175d75f468c6fbdf0f68ca93e77ecd48942718d5403f8b7232e90b0"
+  },
+  "dataset": {
+    "name": "NYC TLC Yellow Taxi Trip Records",
+    "publisher": "New York City Taxi and Limousine Commission (TLC)",
+    "source_pattern": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_{YYYY}-{MM}.parquet",
+    "required_months_primary": ["2024-01", "2024-02", "2024-03", "2025-01", "2025-02", "2025-03"],
+    "required_months_event_study_and_placebo": [
+      "2023-11", "2023-12", "2024-01", "2024-02", "2024-03",
+      "2024-11", "2024-12", "2025-01", "2025-02", "2025-03"
+    ],
+    "timezone": "America/New_York",
+    "required_columns": [
+      "VendorID",
+      "tpep_pickup_datetime",
+      "tpep_dropoff_datetime",
+      "trip_distance",
+      "RatecodeID",
+      "store_and_fwd_flag",
+      "PULocationID",
+      "DOLocationID",
+      "payment_type",
+      "fare_amount",
+      "tip_amount",
+      "total_amount"
+    ],
+    "optional_columns": [
+      "passenger_count",
+      "extra",
+      "mta_tax",
+      "tolls_amount",
+      "improvement_surcharge",
+      "congestion_surcharge",
+      "airport_fee",
+      "cbd_congestion_fee"
+    ],
+    "column_aliases": {
+      "Airport_fee": "airport_fee"
+    }
+  },
+  "policy": {
+    "name": "NYC MTA Central Business District Congestion Relief Zone (CRZ) Toll",
+    "effective_local_iso": "2025-01-05T00:00:00-05:00",
+    "yellow_taxi_fee_usd": 0.75,
+    "fhv_fee_usd": 1.50,
+    "private_vehicle_peak_ezpass_usd": 9.00,
+    "private_vehicle_overnight_ezpass_usd": 2.25,
+    "peak_schedule": {
+      "weekday_start_hour": 5,
+      "weekday_end_hour_exclusive": 21,
+      "weekend_start_hour": 9,
+      "weekend_end_hour_exclusive": 21
+    }
+  },
+  "windows": {
+    "primary_yoy_did": {
+      "pre_start": "2024-01-07",
+      "pre_end_inclusive": "2024-03-02",
+      "post_start": "2025-01-05",
+      "post_end_inclusive": "2025-03-01",
+      "n_weeks_per_period": 8,
+      "policy_cutoff_date": "2025-01-05"
+    },
+    "event_study_within_cohort": {
+      "pre_start": "2024-11-10",
+      "pre_end_inclusive": "2024-12-21",
+      "washout_start": "2024-12-22",
+      "washout_end_inclusive": "2025-01-04",
+      "post_start": "2025-01-05",
+      "post_end_inclusive": "2025-03-01",
+      "reference_event_week": -1,
+      "pre_event_weeks": [-6, -5, -4, -3, -2, -1],
+      "post_event_weeks": [0, 1, 2, 3, 4, 5, 6, 7]
+    },
+    "placebo_2023_2024": {
+      "pre_start": "2023-11-12",
+      "pre_end_inclusive": "2023-12-23",
+      "washout_start": "2023-12-24",
+      "washout_end_inclusive": "2024-01-06",
+      "post_start": "2024-01-07",
+      "post_end_inclusive": "2024-03-02",
+      "pseudo_policy_cutoff_date": "2024-01-07"
+    },
+    "federal_holidays": [
+      "2023-11-23",
+      "2024-01-15",
+      "2024-02-19",
+      "2024-11-28",
+      "2025-01-20",
+      "2025-02-17"
+    ]
+  },
+  "exposure": {
+    "assignment_rule": "Time-invariant origin-destination zone geography (intent-to-treat). Never condition on post-treatment cbd_congestion_fee.",
+    "zone_classification_file": "preregistration/zone_classification.csv",
+    "treated_corridor": "INTRA_CBD (PULocationID in CBD_CORE and DOLocationID in CBD_CORE)",
+    "comparator_corridor": "INTRA_NON_CBD (PULocationID in NON_CBD_CONTROL and DOLocationID in NON_CBD_CONTROL)",
+    "spillover_corridor": "CROSS_CORDON (exactly one endpoint in CBD_CORE and the other in NON_CBD_CONTROL)"
+  },
+  "exclusions": [
+    {"rule_id": "E01", "name": "invalid_or_missing_core_fields", "description": "Unparseable pickup/dropoff timestamps or missing/non-numeric required fields (VendorID, PU, DO, distance, fare, total_amount)."},
+    {"rule_id": "E02", "name": "exact_duplicate_record", "description": "Duplicate composite key (VendorID, pickup, dropoff, PU, DO, distance, fare_amount, total_amount)."},
+    {"rule_id": "E03", "name": "outside_observation_windows", "description": "Pickup local date outside defined primary, event-study, or placebo windows (includes holiday washout)."},
+    {"rule_id": "E04", "name": "non_standard_ratecode", "description": "RatecodeID != 1 (removes JFK/Newark flat fares, Nassau/Westchester, negotiated, group, unknown 99)."},
+    {"rule_id": "E05", "name": "store_and_forward_yes", "description": "store_and_fwd_flag == 'Y' (delayed upload; retained in R6 sensitivity)."},
+    {"rule_id": "E06", "name": "implausible_duration", "description": "duration_min < 1.0 or duration_min > 180.0 minutes."},
+    {"rule_id": "E07", "name": "implausible_distance", "description": "trip_distance < 0.1 or trip_distance > 50.0 miles."},
+    {"rule_id": "E08", "name": "implausible_speed", "description": "speed_mph < 0.5 or speed_mph > 80.0 mph."},
+    {"rule_id": "E09", "name": "invalid_fare_or_payment", "description": "fare_amount <= 0 or total_amount <= 0 or payment_type in {3, 4, 5, 6} (no charge, dispute, unknown, voided)."},
+    {"rule_id": "E10", "name": "excluded_special_zone", "description": "PULocationID or DOLocationID in EXCLUDED_SPECIAL (airports, EWR, islands, unknown 264, outside NYC 265)."},
+    {"rule_id": "E11", "name": "boundary_buffer_zone", "description": "PULocationID or DOLocationID in BOUNDARY_BUFFER (60th St border zones: 43, 140, 141, 142, 143, 237, 239)."},
+    {"rule_id": "E12", "name": "cross_cordon_from_primary", "description": "Exactly one endpoint in CBD_CORE and one in NON_CBD_CONTROL (routed to R5 spillover analysis, excluded from primary sharp DiD)."}
+  ],
+  "bounds": {
+    "min_duration_min": 1.0,
+    "max_duration_min": 180.0,
+    "min_distance_mi": 0.1,
+    "max_distance_mi": 50.0,
+    "min_speed_mph": 0.5,
+    "max_speed_mph": 80.0,
+    "min_tip_share": 0.0,
+    "max_tip_share": 1.0,
+    "invalid_payment_types": [3, 4, 5, 6],
+    "valid_ratecode_primary": 1,
+    "valid_vendor_ids": [1, 2, 6, 7],
+    "winsor_quantiles_r2": [0.01, 0.99]
+  },
+  "panel": {
+    "unit_keys": ["PULocationID", "local_date", "mta_period"],
+    "mta_periods": ["PEAK", "OFFPEAK"],
+    "min_active_days_per_period_real": 20,
+    "min_active_days_per_period_synthetic": 10
+  },
+  "outcomes": {
+    "primary": {
+      "id": "P1",
+      "column": "mean_log_speed",
+      "label": "Mean log effective travel speed (log mph)",
+      "transformation": "ln(trip_distance / (duration_min / 60))",
+      "weighting": "n_trips",
+      "zero_policy": "exclude_zero_trip_cells",
+      "sesoi_pct": 2.0,
+      "sesoi_log": 0.01980262729617973,
+      "alpha": 0.05,
+      "two_sided": true
+    },
+    "secondary": [
+      {
+        "id": "S1",
+        "column": "mean_tip_share",
+        "label": "Credit-card tip share (tip_amount / fare_amount)",
+        "filter": "payment_type == 1 and 0 <= tip_share <= 1",
+        "weighting": "n_card_trips",
+        "zero_policy": "exclude_zero_card_trip_cells",
+        "correction": "holm_bonferroni"
+      },
+      {
+        "id": "S2",
+        "column": "log1p_n_trips",
+        "label": "Log cell trip volume (log(n_trips + 1))",
+        "filter": "balanced_panel_including_zero_cells",
+        "weighting": "unweighted",
+        "zero_policy": "retain_as_zero",
+        "correction": "holm_bonferroni"
+      },
+      {
+        "id": "S3",
+        "column": "mean_min_per_mile",
+        "label": "Mean congestion pace (minutes per mile)",
+        "filter": "primary_valid_trips",
+        "weighting": "n_trips",
+        "zero_policy": "exclude_zero_trip_cells",
+        "correction": "holm_bonferroni"
+      }
+    ],
+    "mechanism": {
+      "id": "M1",
+      "label": "Triple-difference CBD x Post x Peak (MTA $9 peak vs $2.25 overnight toll contrast)",
+      "outcome_column": "mean_log_speed",
+      "weighting": "n_trips"
+    }
+  },
+  "inference": {
+    "estimator": "Weighted Two-Way Fixed Effects (FWL exact alternating projections)",
+    "fixed_effects": ["PULocationID x mta_period", "local_date x mta_period"],
+    "fwl_tolerance": 1e-12,
+    "fwl_max_iter": 1000,
+    "primary_se": "CR1_cluster_PULocationID",
+    "secondary_se_checks": ["CGM_two_way_PULocationID_local_date", "WildClusterBootstrap_Rademacher"],
+    "wild_bootstrap_reps": 999,
+    "random_seed": 20250105,
+    "alpha": 0.05,
+    "tost_alpha": 0.05,
+    "power_target": 0.80,
+    "family_wise_alpha_secondary": 0.05,
+    "decision_labels": [
+      "SUBSTANTIVE_EFFECT",
+      "STATISTICALLY_NONZERO_AMBIGUOUS",
+      "EQUIVALENT_TO_NULL",
+      "INCONCLUSIVE"
+    ]
+  },
+  "robustness_checks": [
+    {"id": "R1", "name": "exclude_federal_holidays", "description": "Exclude MLK Day and Presidents' Day cells from primary YoY DiD."},
+    {"id": "R2", "name": "winsorized_1_99", "description": "Winsorize trip-level log_speed and min_per_mile at 1st/99th percentiles within cohort prior to cell aggregation."},
+    {"id": "R3", "name": "strict_donut_outer_borough", "description": "Drop 5 northernmost CBD zones (48, 50, 162, 163, 229) and restrict controls to outer boroughs (non-Manhattan)."},
+    {"id": "R4", "name": "unweighted_cell_twfe", "description": "Unweighted cell-level TWFE giving equal weight to each active zone-date-period cell."},
+    {"id": "R5", "name": "cross_cordon_spillover", "description": "DiD comparing CROSS_CORDON trips against INTRA_NON_CBD trips to quantify boundary spillovers."},
+    {"id": "R6", "name": "include_store_and_forward_and_vendor_split", "description": "Include store_and_fwd_flag=='Y' records and report VendorID==1 vs VendorID==2 stratified estimates."},
+    {"id": "R7", "name": "within_cohort_event_study_pretrend", "description": "Nov-Dec 2024 vs Jan-Mar 2025 within-cohort DiD, weekly event study (k=-6..7, ref k=-1), and joint Wald pre-trend test."},
+    {"id": "R8", "name": "temporal_placebo_2023_2024", "description": "Identical within-cohort DiD run one year earlier with pseudo-policy cutoff 2024-01-07."}
+  ],
+  "expected_output_files": [
+    "attrition_table.csv",
+    "panel_processed.csv",
+    "primary_results.json",
+    "secondary_results.json",
+    "mechanism_results.json",
+    "event_study.json",
+    "robustness_results.json",
+    "manifest.json",
+    "analysis_report.md"
+  ]
+}

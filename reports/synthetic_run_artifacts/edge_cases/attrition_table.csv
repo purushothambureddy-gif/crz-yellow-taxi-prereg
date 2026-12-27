@@ -1,0 +1,14 @@
+step_order,rule_id,rule_name,n_input,n_excluded,n_remaining,pct_excluded_of_input,pct_retained_of_raw
+0,RAW,raw_input_records,15,0,15,0.0,100.0
+1,E01,invalid_or_missing_core_fields,15,1,14,6.6667,93.3333
+2,E02,exact_duplicate_record,14,1,13,7.1429,86.6667
+3,E03,outside_observation_windows,13,1,12,7.6923,80.0
+4,E04,non_standard_ratecode,12,1,11,8.3333,73.3333
+5,E05,store_and_forward_yes,11,1,10,9.0909,66.6667
+6,E06,implausible_duration,10,1,9,10.0,60.0
+7,E07,implausible_distance,9,1,8,11.1111,53.3333
+8,E08,implausible_speed,8,1,7,12.5,46.6667
+9,E09,invalid_fare_or_payment,7,1,6,14.2857,40.0
+10,E10,excluded_special_zone,6,1,5,16.6667,33.3333
+11,E11,boundary_buffer_zone,5,1,4,20.0,26.6667
+12,E12,cross_cordon_from_primary,4,1,3,25.0,20.0

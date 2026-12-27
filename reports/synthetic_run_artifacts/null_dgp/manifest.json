@@ -1,0 +1,27 @@
+{
+  "study_id": "CRZ-YELLOW-2025-PREREG-V1",
+  "plan_version": "1.0.0",
+  "data_mode": "synthetic",
+  "input_path": "C:/Users/purus/OneDrive/Desktop/pr-1/fixtures/synthetic/raw_null_dgp.csv",
+  "input_sha256": "40729ebd607486fa10064edc9aac9474c08e6d87004f86f417fc64f07314a622",
+  "analysis_plan_sha256": "99c0af8c5602a39a69070b4c01e459d4394bfee7a114272b7a4a59f51d5b0576",
+  "zone_classification_sha256": "1ddf68d096666640b98b9948d1db3f0c57b92c28c9da7f68b43bae4802d238dc",
+  "columns_mapped_count": 20,
+  "raw_records": 23728,
+  "retained_primary_trips": 22344,
+  "cross_cordon_trips_r5": 1344,
+  "saf_extra_trips_r6": 40,
+  "excluded_e13_s1_tip_bounds": 0,
+  "min_active_days_per_period": 10,
+  "dropped_low_support_zones": {
+    "primary_yoy": [],
+    "event_study": [],
+    "placebo_2023_2024": []
+  },
+  "random_seed": 20250105,
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.3",
+  "scipy_version": "1.18.1",
+  "run_timestamp_utc": "2026-12-27T14:01:04Z",
+  "contract_validation_passed": true
+}

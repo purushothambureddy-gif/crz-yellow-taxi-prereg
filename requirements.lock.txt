@@ -1,0 +1,8 @@
+# Reproducible runtime lockfile for CRZ-YELLOW-2025-PREREG-V1
+# Python: 3.14.8 (CPython)
+# Platform: Windows-11-10.0.26300-SP0 (AMD64)
+# Generated offline from installed distributions; verify via `python -m crz_study.cli check-env`.
+# Optional real-data Parquet extra: install `pyarrow` separately in an isolated venv post-lock.
+
+numpy==2.5.3  # metadata-sha256:451a9b8028000588e66b0b415587b6aef0bbc51a96d8e8a0cba0dc23acf64f99
+scipy==1.18.1  # metadata-sha256:c8313d18ca0168ff291fe0a3b50532f3a18b14547695e9aa7ca1c1ce6eca92dc

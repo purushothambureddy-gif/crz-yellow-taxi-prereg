@@ -1,0 +1,86 @@
+{
+  "contract_version": "1.0.0",
+  "study_id": "CRZ-YELLOW-2025-PREREG-V1",
+  "data_mode": "synthetic",
+  "generated_at_utc": "2026-12-27T14:01:06Z",
+  "fixtures": {
+    "raw_null_dgp": {
+      "rows_written": 23728,
+      "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_null_dgp.csv"
+    },
+    "raw_effect_dgp": {
+      "rows_written": 23048,
+      "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_effect_dgp.csv"
+    },
+    "raw_edge_cases": {
+      "rows_written": 15,
+      "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_edge_cases.csv"
+    },
+    "raw_corrupt_schema": {
+      "rows_written": 1,
+      "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_corrupt_schema.csv"
+    }
+  },
+  "null_dgp_contract": {
+    "contracts_passed": true,
+    "checks_passed": 203,
+    "n_obs": 8512,
+    "estimate": -6.27686e-05,
+    "ci_low": -0.0023418212,
+    "ci_high": 0.002216284,
+    "p_value": 0.9557978410363664,
+    "p_wild_bootstrap": 0.961,
+    "tost_p_value": 7.932766342794846e-20,
+    "decision": "EQUIVALENT_TO_NULL",
+    "pre_trend_pass_05": true,
+    "placebo_r8_p_value": 0.42876012880452746
+  },
+  "effect_dgp_contract": {
+    "contracts_passed": true,
+    "checks_passed": 203,
+    "n_obs": 8192,
+    "estimate": 0.0465872535,
+    "pct_change": 4.768949,
+    "ci_low": 0.0437383595,
+    "ci_high": 0.0494361476,
+    "p_value": 4.1409380398248737e-29,
+    "p_wild_bootstrap": 0.001,
+    "decision": "SUBSTANTIVE_EFFECT",
+    "secondary_reject_holm": {
+      "S1": true,
+      "S2": true,
+      "S3": true
+    },
+    "mechanism_m1_estimate": 0.049603244,
+    "mechanism_m1_p_value": 1.5073056773400614e-15,
+    "pre_trend_pass_05": true,
+    "cross_cordon_r5_estimate": 0.0194039909,
+    "placebo_r8_p_value": 0.24150620500849582
+  },
+  "edge_cases_contract": {
+    "raw_count": 15,
+    "retained_primary": 3,
+    "saf_extra_captured_for_r6": 1,
+    "cross_cordon_captured_for_r5": 1,
+    "excluded_e13_s1_tip_bounds": 1,
+    "excluded_by_rule": {
+      "E01": 1,
+      "E02": 1,
+      "E03": 1,
+      "E04": 1,
+      "E05": 1,
+      "E06": 1,
+      "E07": 1,
+      "E08": 1,
+      "E09": 1,
+      "E10": 1,
+      "E11": 1,
+      "E12": 1
+    },
+    "conservation_holds": true
+  },
+  "corrupt_schema_contract": {
+    "rejected_fail_fast": true,
+    "error_message": "Input schema missing required columns: ['trip_distance']. Present columns: ['VendorID', 'tpep_pickup_datetime', 'tpep_dropoff_datetime', 'passenger_count', 'RatecodeID', 'store_and_fwd_flag', 'PULocationID', 'DOLocationID', 'payment_type', 'fare_amount', 'extra', 'mta_tax', 'tip_amount', 'tolls_amount', 'improvement_surcharge', 'total_amount', 'congestion_surcharge', 'Airport_fee', 'cbd_congestion_fee']"
+  }
+}

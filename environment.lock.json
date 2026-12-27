@@ -1,0 +1,38 @@
+{
+  "lock_schema_version": "1.0.0",
+  "python": {
+    "version": "3.14.8",
+    "major_minor": "3.14",
+    "implementation": "CPython",
+    "full_version": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64"
+  },
+  "packages": {
+    "numpy": {
+      "name": "numpy",
+      "version": "2.5.3",
+      "metadata_sha256": "451a9b8028000588e66b0b415587b6aef0bbc51a96d8e8a0cba0dc23acf64f99",
+      "record_sha256": "9027da39251cf809d8467188614a84ffd9914bf70a2cf051923520ca25fa2f77",
+      "requires_runtime": []
+    },
+    "scipy": {
+      "name": "scipy",
+      "version": "1.18.1",
+      "metadata_sha256": "c8313d18ca0168ff291fe0a3b50532f3a18b14547695e9aa7ca1c1ce6eca92dc",
+      "record_sha256": "472191e60458d0a167834642a6d175d07e11e777159a7be13df6890a59982a9b",
+      "requires_runtime": [
+        "numpy<2.8,>=2.0.0"
+      ]
+    }
+  },
+  "optional_extras": {
+    "parquet": [
+      "pyarrow>=18.0.0  # optional, needed only for real TLC .parquet files"
+    ]
+  }
+}

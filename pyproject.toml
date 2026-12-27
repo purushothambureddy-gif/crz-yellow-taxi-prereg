@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crz-yellow-taxi-study"
+version = "1.0.0"
+description = "Preregistered, data-blind reproducible research pipeline for NYC Congestion Relief Zone Yellow Taxi study."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==2.5.3",
+    "scipy==1.18.1",
+]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=18.0.0"]
+
+[project.scripts]
+crz-study = "crz_study.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

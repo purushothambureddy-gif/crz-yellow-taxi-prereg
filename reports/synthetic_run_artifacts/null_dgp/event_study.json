@@ -1,0 +1,138 @@
+{
+  "reference_event_week": -1,
+  "n_obs": 7448,
+  "n_clusters_zone": 38,
+  "df": 37,
+  "coefficients": [
+    {
+      "event_week": -6,
+      "is_reference": false,
+      "estimate": 0.0025390975,
+      "se_cr1": 0.0041659244,
+      "ci_low": -0.0059018671,
+      "ci_high": 0.0109800621,
+      "p_value": 0.5459232298877246
+    },
+    {
+      "event_week": -5,
+      "is_reference": false,
+      "estimate": -0.0019203994,
+      "se_cr1": 0.0034877341,
+      "ci_low": -0.0089872198,
+      "ci_high": 0.0051464211,
+      "p_value": 0.585206886070494
+    },
+    {
+      "event_week": -4,
+      "is_reference": false,
+      "estimate": -6.63765e-05,
+      "se_cr1": 0.0037677918,
+      "ci_low": -0.0077006478,
+      "ci_high": 0.0075678948,
+      "p_value": 0.9860391989316329
+    },
+    {
+      "event_week": -3,
+      "is_reference": false,
+      "estimate": 2.06004e-05,
+      "se_cr1": 0.0042069503,
+      "ci_low": -0.0085034906,
+      "ci_high": 0.0085446914,
+      "p_value": 0.9961192733630092
+    },
+    {
+      "event_week": -2,
+      "is_reference": false,
+      "estimate": 0.0006508145,
+      "se_cr1": 0.0033538736,
+      "ci_low": -0.0061447789,
+      "ci_high": 0.0074464079,
+      "p_value": 0.8471992870678343
+    },
+    {
+      "event_week": -1,
+      "is_reference": true,
+      "estimate": 0.0,
+      "se_cr1": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_value": 1.0
+    },
+    {
+      "event_week": 0,
+      "is_reference": false,
+      "estimate": -0.0034937,
+      "se_cr1": 0.0036792012,
+      "ci_low": -0.0109484698,
+      "ci_high": 0.0039610698,
+      "p_value": 0.3484867822101732
+    },
+    {
+      "event_week": 1,
+      "is_reference": false,
+      "estimate": -0.0031681949,
+      "se_cr1": 0.0034626422,
+      "ci_low": -0.0101841745,
+      "ci_high": 0.0038477847,
+      "p_value": 0.36613492696623123
+    },
+    {
+      "event_week": 2,
+      "is_reference": false,
+      "estimate": 0.0048055447,
+      "se_cr1": 0.0034762627,
+      "ci_low": -0.0022380326,
+      "ci_high": 0.0118491219,
+      "p_value": 0.17514074387048434
+    },
+    {
+      "event_week": 3,
+      "is_reference": false,
+      "estimate": -0.0034767489,
+      "se_cr1": 0.003602975,
+      "ci_low": -0.0107770697,
+      "ci_high": 0.0038235718,
+      "p_value": 0.34082678117274334
+    },
+    {
+      "event_week": 4,
+      "is_reference": false,
+      "estimate": 0.0004990096,
+      "se_cr1": 0.003215115,
+      "ci_low": -0.0060154322,
+      "ci_high": 0.0070134514,
+      "p_value": 0.8775014573248605
+    },
+    {
+      "event_week": 5,
+      "is_reference": false,
+      "estimate": 0.0023630849,
+      "se_cr1": 0.0043673723,
+      "ci_low": -0.0064860519,
+      "ci_high": 0.0112122216,
+      "p_value": 0.5916975371021833
+    },
+    {
+      "event_week": 6,
+      "is_reference": false,
+      "estimate": -0.0002327683,
+      "se_cr1": 0.0038015153,
+      "ci_low": -0.00793537,
+      "ci_high": 0.0074698333,
+      "p_value": 0.9515052693052778
+    },
+    {
+      "event_week": 7,
+      "is_reference": false,
+      "estimate": 0.000458332,
+      "se_cr1": 0.0037842913,
+      "ci_low": -0.0072093706,
+      "ci_high": 0.0081260346,
+      "p_value": 0.9042558193232265
+    }
+  ],
+  "pre_trend_wald_stat": 1.72552752,
+  "pre_trend_df": 5,
+  "pre_trend_p_value": 0.882082151314342,
+  "pre_trend_pass_05": true
+}

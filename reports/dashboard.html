@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRZ-YELLOW-2025-PREREG-V1 — Data-Blind Pipeline Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --slate: #475569;
+      --slate-soft: #e2e8f0;
+      --sesoi-fill: rgba(15, 118, 110, 0.085);
+      --grid: #e2e8f0;
+      --shadow: 0 1px 2px rgba(15,23,42,.05), 0 4px 16px rgba(15,23,42,.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #253349;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-text: #5eead4;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.16);
+      --sesoi-fill: rgba(45, 212, 191, 0.11);
+      --grid: #1e293b;
+      --shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 24px 56px; }
+    .banner {
+      background: linear-gradient(90deg, #0f172a 0%, #134e4a 100%);
+      color: #f8fafc;
+      padding: 10px 24px;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .pill-blind { background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
+    .pill-ok { background: rgba(45,212,191,0.18); color: #99f6e4; border: 1px solid rgba(45,212,191,0.35); }
+    .pill-teal { background: var(--accent-soft); color: var(--accent-text); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+    .pill-slate { background: var(--slate-soft); color: var(--slate); }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; max-width: 780px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .segmented {
+      display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .segmented button {
+      border: 0; background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.12);
+    }
+    .icon-btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 18px; }
+    .grid-asymm { grid-template-columns: 1.35fr 1fr; margin-bottom: 18px; }
+    @media (max-width: 1024px) {
+      .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-asymm { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-kpi { grid-template-columns: 1fr; }
+      .container { padding: 14px; }
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; box-shadow: var(--shadow);
+    }
+    .card-full { margin-bottom: 18px; }
+    .card-title-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card h2 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .card-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--text-subtle); }
+
+    .kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); }
+    .kpi-value { font-size: 27px; font-weight: 750; letter-spacing: -0.025em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+    .kpi-meta { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); }
+
+    .svg-wrap { position: relative; width: 100%; }
+    svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .swatch-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    #tooltip {
+      position: fixed; z-index: 9999; pointer-events: none; opacity: 0;
+      background: #0f172a; color: #f8fafc; padding: 9px 12px; border-radius: 9px;
+      font-size: 12px; line-height: 1.45; box-shadow: 0 10px 28px rgba(0,0,0,.32);
+      border: 1px solid #334155; transition: opacity 0.08s ease; max-width: 280px;
+    }
+    #tooltip strong { color: #5eead4; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-subtle); background: var(--surface-alt); position: sticky; top: 0; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .table-scroll { overflow-x: auto; max-height: 310px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+
+    .callout {
+      margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 12.5px;
+      background: var(--amber-soft); color: var(--text); border-left: 3px solid var(--amber);
+    }
+    .callout-teal { background: var(--accent-soft); border-left-color: var(--accent); }
+    .decision-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .decision-cell {
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; background: var(--surface-alt);
+      font-size: 12.5px; transition: all 0.2s ease;
+    }
+    .decision-cell.active-cell {
+      border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(15,118,110,0.18);
+    }
+    .decision-cell .d-name { font-family: var(--mono); font-weight: 700; font-size: 12px; margin-bottom: 3px; }
+
+    .bar-row { display: grid; grid-template-columns: 165px 1fr 90px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .bar-track { height: 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .zone-stack { display: flex; height: 22px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); margin: 10px 0 12px; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-row input, .search-row select {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px;
+    }
+    .search-row input { flex: 1; min-width: 180px; }
+
+    .edge-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+    @media (max-width: 720px) { .edge-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .edge-chip {
+      border: 1px solid var(--border); background: var(--surface-alt); border-radius: 9px;
+      padding: 7px 9px; font-size: 11.5px; text-align: center;
+    }
+    .edge-chip strong { display: block; font-family: var(--mono); color: var(--accent-text); font-size: 12.5px; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button {
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text-muted);
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] .tabs button.active { color: #0b1120; }
+    .footer { margin-top: 24px; font-size: 12px; color: var(--text-subtle); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="banner-left">
+      <span class="pill pill-blind">SYNTHETIC DATA-BLIND CHECK</span>
+      <span class="pill pill-ok" id="bannerLock">LOCKED_PRE_DATA · 19/19 SHA-256 OK</span>
+      <span class="pill pill-ok" id="bannerEnv">Env Lock OK</span>
+      <span style="opacity:0.88;">Zero real NYC TLC trip records accessed or inspected.</span>
+    </div>
+    <div class="mono" style="font-size:11.5px;opacity:0.85;" id="bannerStudy"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>NYC Congestion Relief Zone — Preregistered Pipeline Dashboard</h1>
+        <p class="subtitle">
+          Interactive verification view for <strong>CRZ-YELLOW-2025-PREREG-V1</strong>: evaluating whether the Jan 5, 2025 Manhattan CRZ toll
+          changed intra-CBD Yellow Taxi effective travel speed (<span class="mono">mean log mph</span>) relative to intra-non-CBD controls.
+        </p>
+      </div>
+      <div class="controls">
+        <div class="segmented" role="tablist" aria-label="Synthetic Fixture Selector">
+          <button id="btnEffect" class="active" onclick="selectFixture('effect_dgp')">Effect DGP (+6.5% / +1.5%)</button>
+          <button id="btnNull" onclick="selectFixture('null_dgp')">Null DGP (β = 0)</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">Dark mode</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-kpi" id="kpiGrid"></section>
+
+    <!-- Event Study + Mechanism -->
+    <section class="grid grid-asymm">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Event Study &amp; Parallel Pre-Trends (<span class="mono">R7</span>)</h2>
+            <p class="card-desc">Weekly <span class="mono">CBD × Event Week</span> estimates (log mph, 95% CR1 CI) relative to ref week <span class="mono">k = -1</span>. Washout Dec 22–Jan 4 excluded.</p>
+          </div>
+          <span id="pretrendBadge" class="pill pill-teal"></span>
+        </div>
+        <div class="svg-wrap" id="eventStudyWrap"></div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--slate);"></span> Pre-period (k = −6..−1)</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--accent);"></span> Post-policy (k = 0..7)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--sesoi-fill);border:1px solid var(--accent);"></span> ±2.0% SESOI equivalence band</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--rose);height:2px;width:14px;"></span> CRZ launch (Jan 5, 2025)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Mechanism Test (<span class="mono">M1</span> Triple-Difference)</h2>
+            <p class="card-desc">MTA private-car toll: <strong>$9.00 peak</strong> vs. <strong>$2.25 overnight</strong> (taxi flat $0.75).</p>
+          </div>
+          <span id="mechBadge" class="pill pill-blue"></span>
+        </div>
+        <div class="svg-wrap" id="mechanismWrap"></div>
+        <div class="callout callout-teal" id="mechInterpretation"></div>
+      </div>
+    </section>
+
+    <!-- Robustness Forest Plot + 4-Cell Decision Matrix -->
+    <section class="grid grid-asymm">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Robustness &amp; Falsification Forest Plot (<span class="mono">P1</span>, <span class="mono">R1–R8</span>)</h2>
+            <p class="card-desc">Point estimates and 95% CR1 CIs across pre-specified checks. Hover any bar for full metrics.</p>
+          </div>
+          <span class="pill pill-slate" id="robVendorPill"></span>
+        </div>
+        <div class="svg-wrap" id="forestWrap"></div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--blue);"></span> Primary P1</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--accent);"></span> Robustness R1–R7</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--amber);"></span> Placebo R8 (expects null)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--sesoi-fill);border:1px solid var(--accent);"></span> ±2.0% SESOI</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Pre-Committed 4-Cell Decision Matrix</h2>
+            <p class="card-desc">Active fixture classification highlights automatically based on α = 0.05 &amp; TOST (±2%).</p>
+          </div>
+        </div>
+        <div class="decision-grid" id="decisionMatrix"></div>
+        <div style="margin-top:16px;">
+          <h2 style="font-size:14.5px;margin-bottom:8px;">Secondary Endpoints (<span class="mono">S1–S3</span>, Holm-Bonferroni)</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Outcome</th>
+                  <th class="num">Est.</th>
+                  <th class="num">p (raw)</th>
+                  <th class="num">p (Holm)</th>
+                  <th>Reject</th>
+                </tr>
+              </thead>
+              <tbody id="secondaryBody"></tbody>
+            </table>
+          </div>
+          <div class="callout" id="s3Note">
+            <strong>Scale-sensitivity note (Null DGP):</strong> Under a shared citywide additive winter shock in <span class="mono">log(speed)</span>, <span class="mono">P1</span> is null (<span class="mono">p = 0.9558</span>) while raw inverse speed <span class="mono">S3 (min/mi)</span> rejects due to baseline corridor speed differences (~10.9 vs. 15.5 mph). Locked files were left unmodified; check <span class="mono">S3</span> pre-trends pre-conclusion on real data.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attrition + Edge Cases & Corrupt Schema -->
+    <section class="grid grid-2">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>CONSORT Attrition Flow (<span class="mono">E01–E12</span>)</h2>
+            <p class="card-desc" id="attritionDesc"></p>
+          </div>
+          <span class="pill pill-teal" id="attritionPill"></span>
+        </div>
+        <div id="attritionBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Adversarial Fixtures &amp; Fail-Fast Contracts</h2>
+            <p class="card-desc">Every exclusion rule exercised deterministically plus schema-corruption rejection.</p>
+          </div>
+          <span class="pill pill-ok" style="background:var(--accent-soft);color:var(--accent-text);border:none;" id="edgeBadge"></span>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 6px;">
+          <strong>raw_edge_cases.csv:</strong> <span id="edgeSummary"></span>
+        </p>
+        <div class="edge-chips" id="edgeChips"></div>
+        <div class="callout" style="margin-top:14px;border-left-color:var(--rose);background:var(--rose-soft);" id="corruptBox"></div>
+      </div>
+    </section>
+
+    <!-- Zones + Lock & Proof Tabs -->
+    <section class="grid grid-2">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Official TLC Zone Partition (All 265 Zones)</h2>
+            <p class="card-desc">Static geographic assignment from <span class="mono">zone_classification.csv</span> (no trip outcomes used).</p>
+          </div>
+        </div>
+        <div class="zone-stack" id="zoneStack"></div>
+        <div class="chart-legend" style="margin-bottom:12px;" id="zoneLegend"></div>
+        <div class="search-row">
+          <input type="text" id="zoneSearch" placeholder="Search zone name, ID, or borough..." oninput="renderZones()" />
+          <select id="zoneRoleFilter" onchange="renderZones()">
+            <option value="ALL">All Roles (265)</option>
+            <option value="CBD_CORE">CBD_CORE (38)</option>
+            <option value="NON_CBD_CONTROL">NON_CBD_CONTROL (209)</option>
+            <option value="BOUNDARY_BUFFER">BOUNDARY_BUFFER (7)</option>
+            <option value="EXCLUDED_SPECIAL">EXCLUDED_SPECIAL (11)</option>
+          </select>
+        </div>
+        <div class="table-scroll" style="max-height:240px;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Borough</th><th>Zone</th><th>Role</th><th>Flags</th></tr>
+            </thead>
+            <tbody id="zoneBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2>Lock Integrity, Environment &amp; Provenance</h2>
+            <p class="card-desc">Offline-verifiable lock state before any real TLC Parquet unblinding.</p>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="active" id="tabBtnManifest" onclick="switchTab('manifest')">LOCK_MANIFEST (19)</button>
+          <button id="tabBtnEnv" onclick="switchTab('env')">Environment Lock</button>
+          <button id="tabBtnPeco" onclick="switchTab('peco')">PECO Windows</button>
+        </div>
+        <div id="tabContent" class="table-scroll" style="max-height:310px;"></div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Generated from verified synthetic pipeline artifacts (<span class="mono">contracts/synthetic_expected_contracts.json</span> &amp; <span class="mono">reports/synthetic_run_artifacts/</span>) · No external CDN dependencies · Seed <span class="mono">20250105</span>
+    </div>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script id="payload-data" type="application/json">{"plan": {"study_id": "CRZ-YELLOW-2025-PREREG-V1", "version": "1.0.0", "status": "LOCKED_PRE_DATA", "locked_at_utc": "2026-12-27T13:53:00Z", "dataset_name": "NYC TLC Yellow Taxi Trip Records", "policy_name": "NYC MTA Central Business District Congestion Relief Zone (CRZ) Toll", "effective_local_iso": "2025-01-05T00:00:00-05:00", "sesoi_pct": 2.0, "sesoi_log": 0.01980262729617973, "windows": {"primary_yoy_did": {"pre_start": "2024-01-07", "pre_end_inclusive": "2024-03-02", "post_start": "2025-01-05", "post_end_inclusive": "2025-03-01", "n_weeks_per_period": 8, "policy_cutoff_date": "2025-01-05"}, "event_study_within_cohort": {"pre_start": "2024-11-10", "pre_end_inclusive": "2024-12-21", "washout_start": "2024-12-22", "washout_end_inclusive": "2025-01-04", "post_start": "2025-01-05", "post_end_inclusive": "2025-03-01", "reference_event_week": -1, "pre_event_weeks": [-6, -5, -4, -3, -2, -1], "post_event_weeks": [0, 1, 2, 3, 4, 5, 6, 7]}, "placebo_2023_2024": {"pre_start": "2023-11-12", "pre_end_inclusive": "2023-12-23", "washout_start": "2023-12-24", "washout_end_inclusive": "2024-01-06", "post_start": "2024-01-07", "post_end_inclusive": "2024-03-02", "pseudo_policy_cutoff_date": "2024-01-07"}, "federal_holidays": ["2023-11-23", "2024-01-15", "2024-02-19", "2024-11-28", "2025-01-20", "2025-02-17"]}, "yellow_taxi_fee_usd": 0.75, "private_peak_usd": 9.0, "private_overnight_usd": 2.25}, "env_check": {"passed": true, "errors": [], "locked_python": "3.14.8"}, "lock_check": {"passed": true, "checked": 19, "errors": []}, "env_lock": {"python_version": "3.14.8", "platform": "Windows-11-10.0.26300-SP0", "packages": {"numpy": {"version": "2.5.3", "metadata_sha256": "451a9b8028000588e66b0b415587b6aef0bbc51a96d8e8a0cba0dc23acf64f99"}, "scipy": {"version": "1.18.1", "metadata_sha256": "c8313d18ca0168ff291fe0a3b50532f3a18b14547695e9aa7ca1c1ce6eca92dc"}}}, "lock_entries": [{"sha256": "b54cae1cce4f91a73b1d66092529a6339f800b5d2bff7512b9ca0d33ef6fe5e9", "path": "contracts/SCHEMA_CONTRACTS.md"}, {"sha256": "87e0c2428c5542e6b4227e211761cf03f4322814dd21ac6387051a8ea0ef035c", "path": "contracts/output_contracts.json"}, {"sha256": "cf9b61d91b3fe214212a922761ab989b582d7ff690abfe17063d5d4b3415262e", "path": "environment.lock.json"}, {"sha256": "f44e5b412bebacc88f429b2baeb0b407a34b8d3239e18f946664ff37e7f46138", "path": "preregistration/PREREGISTRATION.md"}, {"sha256": "99c0af8c5602a39a69070b4c01e459d4394bfee7a114272b7a4a59f51d5b0576", "path": "preregistration/analysis_plan.json"}, {"sha256": "1ddf68d096666640b98b9948d1db3f0c57b92c28c9da7f68b43bae4802d238dc", "path": "preregistration/zone_classification.csv"}, {"sha256": "89c2ff101bc4de3274c2938bd34be080709b21ce28298f9c05ef40e8094b4a3e", "path": "requirements.lock.txt"}, {"sha256": "2672a054e38e93d1286f0c1be9783045b4b62d5f569dc69c058b6131ab7189f4", "path": "src/crz_study/__init__.py"}, {"sha256": "b11d14731cb241d2c6cf7b1fb92cd9f5d50b567ad49b777b7ef876a34a2eba0d", "path": "src/crz_study/cli.py"}, {"sha256": "660eec583685f0fda36581e4601b6b4893d5a5f405840e0d2eb5fa0a4485dc44", "path": "src/crz_study/config.py"}, {"sha256": "182ba683c0a74bea0732a0d668c554f16bc005c5dae20537dc5178d2de98ce5b", "path": "src/crz_study/contracts.py"}, {"sha256": "3cd2efd9f7b2e159e866132eda5956c0cfc6705f48997816b2fdc1c74060b51c", "path": "src/crz_study/estimators.py"}, {"sha256": "4aa6e24777d31c0a1f083a57086ed41bd9c5be2d8fb058f544f8d1d63be2d7dd", "path": "src/crz_study/exclusions.py"}, {"sha256": "ef40772386f290fca20f41990c5b52d3f5d5910042badf325ddf778e652910c4", "path": "src/crz_study/lockfile.py"}, {"sha256": "c6a26616fc8322d68d2849927af44540644e4f9906c689901daae37eecb5e104", "path": "src/crz_study/report.py"}, {"sha256": "ac3e78b80c7e477e632ba3c9143d68e3f4e9877da3d62a0b35fe3a4078b4f496", "path": "src/crz_study/robustness.py"}, {"sha256": "76ccb2067133e37c520cdda2a63befdbe27c8173d42fee8cabb80ec56c457314", "path": "src/crz_study/schema.py"}, {"sha256": "a6c071217b8438d1037aa4fbb65d554a79eee863467832f36ca25e15efead9ff", "path": "src/crz_study/synthetic.py"}, {"sha256": "1b4a5ebe5224fe8250da41649c6c1b27e867e1230751e6ebffafbddeda837e38", "path": "src/crz_study/transforms.py"}], "expected_contracts": {"contract_version": "1.0.0", "study_id": "CRZ-YELLOW-2025-PREREG-V1", "data_mode": "synthetic", "generated_at_utc": "2026-12-27T14:01:06Z", "fixtures": {"raw_null_dgp": {"rows_written": 23728, "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_null_dgp.csv"}, "raw_effect_dgp": {"rows_written": 23048, "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_effect_dgp.csv"}, "raw_edge_cases": {"rows_written": 15, "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_edge_cases.csv"}, "raw_corrupt_schema": {"rows_written": 1, "path": "C:\\Users\\purus\\OneDrive\\Desktop\\pr-1\\fixtures\\synthetic\\raw_corrupt_schema.csv"}}, "null_dgp_contract": {"contracts_passed": true, "checks_passed": 203, "n_obs": 8512, "estimate": -6.27686e-05, "ci_low": -0.0023418212, "ci_high": 0.002216284, "p_value": 0.9557978410363664, "p_wild_bootstrap": 0.961, "tost_p_value": 7.932766342794846e-20, "decision": "EQUIVALENT_TO_NULL", "pre_trend_pass_05": true, "placebo_r8_p_value": 0.42876012880452746}, "effect_dgp_contract": {"contracts_passed": true, "checks_passed": 203, "n_obs": 8192, "estimate": 0.0465872535, "pct_change": 4.768949, "ci_low": 0.0437383595, "ci_high": 0.0494361476, "p_value": 4.1409380398248737e-29, "p_wild_bootstrap": 0.001, "decision": "SUBSTANTIVE_EFFECT", "secondary_reject_holm": {"S1": true, "S2": true, "S3": true}, "mechanism_m1_estimate": 0.049603244, "mechanism_m1_p_value": 1.5073056773400614e-15, "pre_trend_pass_05": true, "cross_cordon_r5_estimate": 0.0194039909, "placebo_r8_p_value": 0.24150620500849582}, "edge_cases_contract": {"raw_count": 15, "retained_primary": 3, "saf_extra_captured_for_r6": 1, "cross_cordon_captured_for_r5": 1, "excluded_e13_s1_tip_bounds": 1, "excluded_by_rule": {"E01": 1, "E02": 1, "E03": 1, "E04": 1, "E05": 1, "E06": 1, "E07": 1, "E08": 1, "E09": 1, "E10": 1, "E11": 1, "E12": 1}, "conservation_holds": true}, "corrupt_schema_contract": {"rejected_fail_fast": true, "error_message": "Input schema missing required columns: ['trip_distance']. Present columns: ['VendorID', 'tpep_pickup_datetime', 'tpep_dropoff_datetime', 'passenger_count', 'RatecodeID', 'store_and_fwd_flag', 'PULocationID', 'DOLocationID', 'payment_type', 'fare_amount', 'extra', 'mta_tax', 'tip_amount', 'tolls_amount', 'improvement_surcharge', 'total_amount', 'congestion_surcharge', 'Airport_fee', 'cbd_congestion_fee']"}}, "edge_attrition": [{"step_order": "0", "rule_id": "RAW", "rule_name": "raw_input_records", "n_input": "15", "n_excluded": "0", "n_remaining": "15", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "1", "rule_id": "E01", "rule_name": "invalid_or_missing_core_fields", "n_input": "15", "n_excluded": "1", "n_remaining": "14", "pct_excluded_of_input": "6.6667", "pct_retained_of_raw": "93.3333"}, {"step_order": "2", "rule_id": "E02", "rule_name": "exact_duplicate_record", "n_input": "14", "n_excluded": "1", "n_remaining": "13", "pct_excluded_of_input": "7.1429", "pct_retained_of_raw": "86.6667"}, {"step_order": "3", "rule_id": "E03", "rule_name": "outside_observation_windows", "n_input": "13", "n_excluded": "1", "n_remaining": "12", "pct_excluded_of_input": "7.6923", "pct_retained_of_raw": "80.0"}, {"step_order": "4", "rule_id": "E04", "rule_name": "non_standard_ratecode", "n_input": "12", "n_excluded": "1", "n_remaining": "11", "pct_excluded_of_input": "8.3333", "pct_retained_of_raw": "73.3333"}, {"step_order": "5", "rule_id": "E05", "rule_name": "store_and_forward_yes", "n_input": "11", "n_excluded": "1", "n_remaining": "10", "pct_excluded_of_input": "9.0909", "pct_retained_of_raw": "66.6667"}, {"step_order": "6", "rule_id": "E06", "rule_name": "implausible_duration", "n_input": "10", "n_excluded": "1", "n_remaining": "9", "pct_excluded_of_input": "10.0", "pct_retained_of_raw": "60.0"}, {"step_order": "7", "rule_id": "E07", "rule_name": "implausible_distance", "n_input": "9", "n_excluded": "1", "n_remaining": "8", "pct_excluded_of_input": "11.1111", "pct_retained_of_raw": "53.3333"}, {"step_order": "8", "rule_id": "E08", "rule_name": "implausible_speed", "n_input": "8", "n_excluded": "1", "n_remaining": "7", "pct_excluded_of_input": "12.5", "pct_retained_of_raw": "46.6667"}, {"step_order": "9", "rule_id": "E09", "rule_name": "invalid_fare_or_payment", "n_input": "7", "n_excluded": "1", "n_remaining": "6", "pct_excluded_of_input": "14.2857", "pct_retained_of_raw": "40.0"}, {"step_order": "10", "rule_id": "E10", "rule_name": "excluded_special_zone", "n_input": "6", "n_excluded": "1", "n_remaining": "5", "pct_excluded_of_input": "16.6667", "pct_retained_of_raw": "33.3333"}, {"step_order": "11", "rule_id": "E11", "rule_name": "boundary_buffer_zone", "n_input": "5", "n_excluded": "1", "n_remaining": "4", "pct_excluded_of_input": "20.0", "pct_retained_of_raw": "26.6667"}, {"step_order": "12", "rule_id": "E12", "rule_name": "cross_cordon_from_primary", "n_input": "4", "n_excluded": "1", "n_remaining": "3", "pct_excluded_of_input": "25.0", "pct_retained_of_raw": "20.0"}], "fixtures": {"effect_dgp": {"manifest": {"study_id": "CRZ-YELLOW-2025-PREREG-V1", "plan_version": "1.0.0", "data_mode": "synthetic", "input_path": "C:/Users/purus/OneDrive/Desktop/pr-1/fixtures/synthetic/raw_effect_dgp.csv", "input_sha256": "c4af9e4a91cc7c3c9345398da9aa4c1e2c6abf331736030f29884a14ab750141", "analysis_plan_sha256": "99c0af8c5602a39a69070b4c01e459d4394bfee7a114272b7a4a59f51d5b0576", "zone_classification_sha256": "1ddf68d096666640b98b9948d1db3f0c57b92c28c9da7f68b43bae4802d238dc", "columns_mapped_count": 20, "raw_records": 23048, "retained_primary_trips": 21664, "cross_cordon_trips_r5": 1344, "saf_extra_trips_r6": 40, "excluded_e13_s1_tip_bounds": 0, "min_active_days_per_period": 10, "dropped_low_support_zones": {"primary_yoy": [], "event_study": [], "placebo_2023_2024": []}, "random_seed": 20250105, "python_version": "3.14.8", "numpy_version": "2.5.3", "scipy_version": "1.18.1", "run_timestamp_utc": "2026-12-27T14:01:06Z", "contract_validation_passed": true}, "primary": {"endpoint_id": "P1", "outcome_column": "mean_log_speed", "n_obs": 8192, "n_clusters_zone": 38, "n_clusters_date": 112, "df": 37, "estimate": 0.0465872535, "se_cr1": 0.0014060333, "se_two_way": 0.0013886345, "ci_low": 0.0437383595, "ci_high": 0.0494361476, "t_stat": 33.13381945, "p_value": 4.1409380398248737e-29, "p_wild_bootstrap": 0.001, "tost_p_lower": 5.68621169438391e-35, "tost_p_upper": 1.0, "tost_p_value": 1.0, "sesoi_log": 0.01980262729617973, "mde_80": 0.0040460527, "pct_change": 4.768949, "pct_change_ci_low": 4.470898, "pct_change_ci_high": 5.06785, "baseline_cbd_sd": 0.201591358, "standardized_effect_sd": 0.231097, "baseline_cbd_geom_mean_mph": 10.63666, "implied_mph_change": 0.507257, "decision": "SUBSTANTIVE_EFFECT", "fwl_iterations": 8, "fwl_max_residual": 4.179106555762308e-15}, "secondary": [{"endpoint_id": "S1", "outcome_column": "mean_tip_share", "label": "Credit-card tip share (tip_amount / fare_amount)", "n_obs": 6831, "n_clusters_zone": 38, "df": 37, "estimate": -0.0154405639, "se_cr1": 0.0005573428, "ci_low": -0.0165698478, "ci_high": -0.0143112801, "t_stat": -27.70388891, "p_value": 2.4212469116511598e-26, "standardized_effect_sd": -1.211663, "delta_percentage_points": -1.544056, "p_holm": 4.8424938233023197e-26, "reject_holm_05": true}, {"endpoint_id": "S2", "outcome_column": "log1p_n_trips", "label": "Log cell trip volume (log(n_trips + 1))", "n_obs": 8512, "n_clusters_zone": 38, "df": 37, "estimate": -0.1824278456, "se_cr1": 0.0059742655, "ci_low": -0.1945328572, "ci_high": -0.170322834, "t_stat": -30.53561096, "p_value": 7.658531612724219e-28, "standardized_effect_sd": -0.899845, "pct_change": -16.675524, "p_holm": 2.2975594838172657e-27, "reject_holm_05": true}, {"endpoint_id": "S3", "outcome_column": "mean_min_per_mile", "label": "Mean congestion pace (minutes per mile)", "n_obs": 8192, "n_clusters_zone": 38, "df": 37, "estimate": -0.2829841294, "se_cr1": 0.0118480057, "ci_low": -0.3069904691, "ci_high": -0.2589777896, "t_stat": -23.88453697, "p_value": 4.408993806978164e-24, "standardized_effect_sd": -0.257722, "delta_min_per_mile": -0.282984, "pct_change_vs_baseline": -4.918181, "p_holm": 4.408993806978164e-24, "reject_holm_05": true}], "mechanism": {"endpoint_id": "M1", "term": "is_cbd:is_post:is_peak", "n_obs": 8192, "n_clusters_zone": 38, "df": 37, "offpeak_did_estimate": 0.0128232429, "estimate": 0.049603244, "se_cr1": 0.0037635926, "ci_low": 0.041977481, "ci_high": 0.057229007, "t_stat": 13.17975905, "p_value": 1.5073056773400614e-15, "pct_diff_peak_vs_offpeak": 5.085408}, "event_study": {"reference_event_week": -1, "n_obs": 7128, "n_clusters_zone": 38, "df": 37, "coefficients": [{"event_week": -6, "is_reference": false, "estimate": -0.0005109563, "se_cr1": 0.0036753262, "ci_low": -0.0079578746, "ci_high": 0.0069359619, "p_value": 0.8901856154303849}, {"event_week": -5, "is_reference": false, "estimate": -0.0031540807, "se_cr1": 0.0035622521, "ci_low": -0.010371889, "ci_high": 0.0040637276, "p_value": 0.3816497688487035}, {"event_week": -4, "is_reference": false, "estimate": -0.0014288938, "se_cr1": 0.0036086089, "ci_low": -0.00874063, "ci_high": 0.0058828425, "p_value": 0.6944028350625884}, {"event_week": -3, "is_reference": false, "estimate": -0.002781499, "se_cr1": 0.0037107652, "ci_low": -0.0103002234, "ci_high": 0.0047372255, "p_value": 0.45825006022061954}, {"event_week": -2, "is_reference": false, "estimate": 0.003759078, "se_cr1": 0.0045519939, "ci_low": -0.0054641377, "ci_high": 0.0129822938, "p_value": 0.4142056471493587}, {"event_week": -1, "is_reference": true, "estimate": 0.0, "se_cr1": 0.0, "ci_low": 0.0, "ci_high": 0.0, "p_value": 1.0}, {"event_week": 0, "is_reference": false, "estimate": 0.0399863576, "se_cr1": 0.0035604018, "ci_low": 0.0327722984, "ci_high": 0.0472004169, "p_value": 1.7672712349238851e-13}, {"event_week": 1, "is_reference": false, "estimate": 0.0464541148, "se_cr1": 0.0045846755, "ci_low": 0.0371646797, "ci_high": 0.0557435498, "p_value": 3.2011041792290765e-12}, {"event_week": 2, "is_reference": false, "estimate": 0.0499162497, "se_cr1": 0.0043969975, "ci_low": 0.0410070865, "ci_high": 0.0588254129, "p_value": 1.295126333268883e-13}, {"event_week": 3, "is_reference": false, "estimate": 0.0463628013, "se_cr1": 0.0041774681, "ci_low": 0.0378984468, "ci_high": 0.0548271558, "p_value": 2.486112353420409e-13}, {"event_week": 4, "is_reference": false, "estimate": 0.0488841666, "se_cr1": 0.00413355, "ci_low": 0.0405087987, "ci_high": 0.0572595344, "p_value": 3.922908287074735e-14}, {"event_week": 5, "is_reference": false, "estimate": 0.0426674782, "se_cr1": 0.0042632559, "ci_low": 0.0340293014, "ci_high": 0.0513056551, "p_value": 4.4868349052392786e-12}, {"event_week": 6, "is_reference": false, "estimate": 0.0452654742, "se_cr1": 0.0045040966, "ci_low": 0.0361393075, "ci_high": 0.0543916409, "p_value": 4.005861129631528e-12}, {"event_week": 7, "is_reference": false, "estimate": 0.0431370655, "se_cr1": 0.0037061902, "ci_low": 0.0356276109, "ci_high": 0.0506465201, "p_value": 6.263824567762697e-14}], "pre_trend_wald_stat": 3.75422818, "pre_trend_df": 5, "pre_trend_p_value": 0.5907856053052705, "pre_trend_pass_05": true}, "robustness": [{"check_id": "R1", "name": "exclude_federal_holidays", "status": "OK", "n_obs": 7902, "n_clusters_zone": 38, "estimate": 0.0468122031, "se_cr1": 0.0014051361, "ci_low": 0.0439651269, "ci_high": 0.0496592793, "p_value": 3.405720215795287e-29, "pct_change": 4.792519, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true}, {"check_id": "R2", "name": "winsorized_1_99", "status": "OK", "n_obs": 8192, "n_clusters_zone": 38, "estimate": 0.0448824539, "se_cr1": 0.0013699899, "ci_low": 0.0421065907, "ci_high": 0.0476583172, "p_value": 6.20890892253873e-29, "pct_change": 4.590491, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true}, {"check_id": "R3", "name": "strict_donut_outer_borough", "status": "OK", "n_obs": 5783, "n_clusters_zone": 27, "estimate": 0.0474904245, "se_cr1": 0.001595948, "ci_low": 0.0442099064, "ci_high": 0.0507709426, "p_value": 1.3004726261395675e-21, "pct_change": 4.863616, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true}, {"check_id": "R4", "name": "unweighted_cell_twfe", "status": "OK", "n_obs": 8192, "n_clusters_zone": 38, "estimate": 0.0391125465, "se_cr1": 0.0016480908, "ci_low": 0.0357731973, "ci_high": 0.0424518957, "p_value": 5.509636076300043e-24, "pct_change": 3.988751, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true}, {"check_id": "R5", "name": "cross_cordon_spillover", "status": "OK", "n_obs": 5824, "n_clusters_zone": 26, "estimate": 0.0194039909, "se_cr1": 0.0038178412, "ci_low": 0.0115409996, "ci_high": 0.0272669821, "p_value": 3.011481869238067e-05, "pct_change": 1.959347, "decision": "STATISTICALLY_NONZERO_AMBIGUOUS", "concordance_with_primary": true, "note": "Compares CROSS_CORDON trips (is_cbd=1) vs INTRA_NON_CBD trips (is_cbd=0)"}, {"check_id": "R6", "name": "include_store_and_forward_and_vendor_split", "status": "OK", "n_obs": 8192, "n_clusters_zone": 38, "estimate": 0.0465872535, "se_cr1": 0.0014060333, "ci_low": 0.0437383595, "ci_high": 0.0494361476, "p_value": 4.1409380398248737e-29, "pct_change": 4.768949, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true, "n_saf_added": 40, "vendor_splits": {"vendor_1": {"status": "OK", "estimate": 0.0473666942, "se_cr1": 0.0019836154, "p_value": 4.426221810141087e-15}, "vendor_2": {"status": "OK", "estimate": 0.0457658586, "se_cr1": 0.0020301262, "p_value": 1.208203757674386e-14}}}, {"check_id": "R7", "name": "within_cohort_event_study_pretrend", "status": "OK", "n_obs": 7128, "n_clusters_zone": 38, "estimate": 0.0460261214, "se_cr1": 0.0016857376, "ci_low": 0.0426104926, "ci_high": 0.0494417502, "p_value": 4.050198740154807e-26, "pct_change": 4.710176, "decision": "SUBSTANTIVE_EFFECT", "concordance_with_primary": true, "pre_trend_p_value": 0.5907856053052705, "pre_trend_pass_05": true}, {"check_id": "R8", "name": "temporal_placebo_2023_2024", "status": "OK", "n_obs": 7448, "n_clusters_zone": 38, "estimate": 0.001496488, "se_cr1": 0.0012572262, "ci_low": -0.0010508943, "ci_high": 0.0040438703, "p_value": 0.24150620500849582, "pct_change": 0.149761, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true, "falsification_note": "concordance_with_primary=True means placebo failed to reject H0 (p >= 0.05)"}], "attrition": [{"step_order": "0", "rule_id": "RAW", "rule_name": "raw_input_records", "n_input": "23048", "n_excluded": "0", "n_remaining": "23048", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "1", "rule_id": "E01", "rule_name": "invalid_or_missing_core_fields", "n_input": "23048", "n_excluded": "0", "n_remaining": "23048", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "2", "rule_id": "E02", "rule_name": "exact_duplicate_record", "n_input": "23048", "n_excluded": "0", "n_remaining": "23048", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "3", "rule_id": "E03", "rule_name": "outside_observation_windows", "n_input": "23048", "n_excluded": "0", "n_remaining": "23048", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "4", "rule_id": "E04", "rule_name": "non_standard_ratecode", "n_input": "23048", "n_excluded": "0", "n_remaining": "23048", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "5", "rule_id": "E05", "rule_name": "store_and_forward_yes", "n_input": "23048", "n_excluded": "40", "n_remaining": "23008", "pct_excluded_of_input": "0.1736", "pct_retained_of_raw": "99.8264"}, {"step_order": "6", "rule_id": "E06", "rule_name": "implausible_duration", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "7", "rule_id": "E07", "rule_name": "implausible_distance", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "8", "rule_id": "E08", "rule_name": "implausible_speed", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "9", "rule_id": "E09", "rule_name": "invalid_fare_or_payment", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "10", "rule_id": "E10", "rule_name": "excluded_special_zone", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "11", "rule_id": "E11", "rule_name": "boundary_buffer_zone", "n_input": "23008", "n_excluded": "0", "n_remaining": "23008", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8264"}, {"step_order": "12", "rule_id": "E12", "rule_name": "cross_cordon_from_primary", "n_input": "23008", "n_excluded": "1344", "n_remaining": "21664", "pct_excluded_of_input": "5.8414", "pct_retained_of_raw": "93.9951"}]}, "null_dgp": {"manifest": {"study_id": "CRZ-YELLOW-2025-PREREG-V1", "plan_version": "1.0.0", "data_mode": "synthetic", "input_path": "C:/Users/purus/OneDrive/Desktop/pr-1/fixtures/synthetic/raw_null_dgp.csv", "input_sha256": "40729ebd607486fa10064edc9aac9474c08e6d87004f86f417fc64f07314a622", "analysis_plan_sha256": "99c0af8c5602a39a69070b4c01e459d4394bfee7a114272b7a4a59f51d5b0576", "zone_classification_sha256": "1ddf68d096666640b98b9948d1db3f0c57b92c28c9da7f68b43bae4802d238dc", "columns_mapped_count": 20, "raw_records": 23728, "retained_primary_trips": 22344, "cross_cordon_trips_r5": 1344, "saf_extra_trips_r6": 40, "excluded_e13_s1_tip_bounds": 0, "min_active_days_per_period": 10, "dropped_low_support_zones": {"primary_yoy": [], "event_study": [], "placebo_2023_2024": []}, "random_seed": 20250105, "python_version": "3.14.8", "numpy_version": "2.5.3", "scipy_version": "1.18.1", "run_timestamp_utc": "2026-12-27T14:01:04Z", "contract_validation_passed": true}, "primary": {"endpoint_id": "P1", "outcome_column": "mean_log_speed", "n_obs": 8512, "n_clusters_zone": 38, "n_clusters_date": 112, "df": 37, "estimate": -6.27686e-05, "se_cr1": 0.0011247957, "se_two_way": 0.0011344748, "ci_low": -0.0023418212, "ci_high": 0.002216284, "t_stat": -0.05580446, "p_value": 0.9557978410363664, "p_wild_bootstrap": 0.961, "tost_p_lower": 7.932766342794846e-20, "tost_p_upper": 6.428998857814626e-20, "tost_p_value": 7.932766342794846e-20, "sesoi_log": 0.01980262729617973, "mde_80": 0.0032367532, "pct_change": -0.006277, "pct_change_ci_low": -0.233908, "pct_change_ci_high": 0.221874, "baseline_cbd_sd": 0.1880671456, "standardized_effect_sd": -0.000334, "baseline_cbd_geom_mean_mph": 10.861188, "implied_mph_change": -0.000682, "decision": "EQUIVALENT_TO_NULL", "fwl_iterations": 2, "fwl_max_residual": 2.337311630789803e-17}, "secondary": [{"endpoint_id": "S1", "outcome_column": "mean_tip_share", "label": "Credit-card tip share (tip_amount / fare_amount)", "n_obs": 7155, "n_clusters_zone": 38, "df": 37, "estimate": 0.0009105153, "se_cr1": 0.0007138768, "ci_low": -0.0005359364, "ci_high": 0.002356967, "t_stat": 1.27545161, "p_value": 0.21009958737777767, "standardized_effect_sd": 0.069127, "delta_percentage_points": 0.091052, "p_holm": 0.42019917475555535, "reject_holm_05": false}, {"endpoint_id": "S2", "outcome_column": "log1p_n_trips", "label": "Log cell trip volume (log(n_trips + 1))", "n_obs": 8512, "n_clusters_zone": 38, "df": 37, "estimate": 0.0, "se_cr1": 0.0, "ci_low": 0.0, "ci_high": 0.0, "t_stat": 0.0, "p_value": 1.0, "standardized_effect_sd": 0.0, "pct_change": 0.0, "p_holm": 1.0, "reject_holm_05": false}, {"endpoint_id": "S3", "outcome_column": "mean_min_per_mile", "label": "Mean congestion pace (minutes per mile)", "n_obs": 8512, "n_clusters_zone": 38, "df": 37, "estimate": -0.032179926, "se_cr1": 0.0069063813, "ci_low": -0.0461735838, "ci_high": -0.0181862682, "t_stat": -4.6594482, "p_value": 4.018808291150608e-05, "standardized_effect_sd": -0.032033, "delta_min_per_mile": -0.03218, "pct_change_vs_baseline": -0.57249, "p_holm": 0.00012056424873451823, "reject_holm_05": true}], "mechanism": {"endpoint_id": "M1", "term": "is_cbd:is_post:is_peak", "n_obs": 8512, "n_clusters_zone": 38, "df": 37, "offpeak_did_estimate": -0.0006286043, "estimate": 0.0008487535, "se_cr1": 0.0028419397, "ci_low": -0.0049095633, "ci_high": 0.0066070702, "t_stat": 0.29865288, "p_value": 0.7668758595839864, "pct_diff_peak_vs_offpeak": 0.084911}, "event_study": {"reference_event_week": -1, "n_obs": 7448, "n_clusters_zone": 38, "df": 37, "coefficients": [{"event_week": -6, "is_reference": false, "estimate": 0.0025390975, "se_cr1": 0.0041659244, "ci_low": -0.0059018671, "ci_high": 0.0109800621, "p_value": 0.5459232298877246}, {"event_week": -5, "is_reference": false, "estimate": -0.0019203994, "se_cr1": 0.0034877341, "ci_low": -0.0089872198, "ci_high": 0.0051464211, "p_value": 0.585206886070494}, {"event_week": -4, "is_reference": false, "estimate": -6.63765e-05, "se_cr1": 0.0037677918, "ci_low": -0.0077006478, "ci_high": 0.0075678948, "p_value": 0.9860391989316329}, {"event_week": -3, "is_reference": false, "estimate": 2.06004e-05, "se_cr1": 0.0042069503, "ci_low": -0.0085034906, "ci_high": 0.0085446914, "p_value": 0.9961192733630092}, {"event_week": -2, "is_reference": false, "estimate": 0.0006508145, "se_cr1": 0.0033538736, "ci_low": -0.0061447789, "ci_high": 0.0074464079, "p_value": 0.8471992870678343}, {"event_week": -1, "is_reference": true, "estimate": 0.0, "se_cr1": 0.0, "ci_low": 0.0, "ci_high": 0.0, "p_value": 1.0}, {"event_week": 0, "is_reference": false, "estimate": -0.0034937, "se_cr1": 0.0036792012, "ci_low": -0.0109484698, "ci_high": 0.0039610698, "p_value": 0.3484867822101732}, {"event_week": 1, "is_reference": false, "estimate": -0.0031681949, "se_cr1": 0.0034626422, "ci_low": -0.0101841745, "ci_high": 0.0038477847, "p_value": 0.36613492696623123}, {"event_week": 2, "is_reference": false, "estimate": 0.0048055447, "se_cr1": 0.0034762627, "ci_low": -0.0022380326, "ci_high": 0.0118491219, "p_value": 0.17514074387048434}, {"event_week": 3, "is_reference": false, "estimate": -0.0034767489, "se_cr1": 0.003602975, "ci_low": -0.0107770697, "ci_high": 0.0038235718, "p_value": 0.34082678117274334}, {"event_week": 4, "is_reference": false, "estimate": 0.0004990096, "se_cr1": 0.003215115, "ci_low": -0.0060154322, "ci_high": 0.0070134514, "p_value": 0.8775014573248605}, {"event_week": 5, "is_reference": false, "estimate": 0.0023630849, "se_cr1": 0.0043673723, "ci_low": -0.0064860519, "ci_high": 0.0112122216, "p_value": 0.5916975371021833}, {"event_week": 6, "is_reference": false, "estimate": -0.0002327683, "se_cr1": 0.0038015153, "ci_low": -0.00793537, "ci_high": 0.0074698333, "p_value": 0.9515052693052778}, {"event_week": 7, "is_reference": false, "estimate": 0.000458332, "se_cr1": 0.0037842913, "ci_low": -0.0072093706, "ci_high": 0.0081260346, "p_value": 0.9042558193232265}], "pre_trend_wald_stat": 1.72552752, "pre_trend_df": 5, "pre_trend_p_value": 0.882082151314342, "pre_trend_pass_05": true}, "robustness": [{"check_id": "R1", "name": "exclude_federal_holidays", "status": "OK", "n_obs": 8208, "n_clusters_zone": 38, "estimate": -4.29056e-05, "se_cr1": 0.001183727, "ci_low": -0.0024413642, "ci_high": 0.0023555531, "p_value": 0.9712809270271673, "pct_change": -0.00429, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true}, {"check_id": "R2", "name": "winsorized_1_99", "status": "OK", "n_obs": 8512, "n_clusters_zone": 38, "estimate": -3.3962e-05, "se_cr1": 0.00112713, "ci_low": -0.0023177444, "ci_high": 0.0022498204, "p_value": 0.9761242072366354, "pct_change": -0.003396, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true}, {"check_id": "R3", "name": "strict_donut_outer_borough", "status": "OK", "n_obs": 6048, "n_clusters_zone": 27, "estimate": -0.0008530213, "se_cr1": 0.0013459554, "ci_low": -0.0036196722, "ci_high": 0.0019136296, "p_value": 0.5317697124240974, "pct_change": -0.085266, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true}, {"check_id": "R4", "name": "unweighted_cell_twfe", "status": "OK", "n_obs": 8512, "n_clusters_zone": 38, "estimate": -0.0002042275, "se_cr1": 0.0012752571, "ci_low": -0.0027881438, "ci_high": 0.0023796888, "p_value": 0.8736370579624234, "pct_change": -0.020421, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true}, {"check_id": "R5", "name": "cross_cordon_spillover", "status": "OK", "n_obs": 5824, "n_clusters_zone": 26, "estimate": -0.0009660412, "se_cr1": 0.0022155859, "ci_low": -0.0055291258, "ci_high": 0.0035970434, "p_value": 0.6665637980093999, "pct_change": -0.096557, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true, "note": "Compares CROSS_CORDON trips (is_cbd=1) vs INTRA_NON_CBD trips (is_cbd=0)"}, {"check_id": "R6", "name": "include_store_and_forward_and_vendor_split", "status": "OK", "n_obs": 8512, "n_clusters_zone": 38, "estimate": -6.27686e-05, "se_cr1": 0.0011247957, "ci_low": -0.0023418212, "ci_high": 0.002216284, "p_value": 0.9557978410363664, "pct_change": -0.006277, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true, "n_saf_added": 40, "vendor_splits": {"vendor_1": {"status": "OK", "estimate": -0.0006493065, "se_cr1": 0.0018190276, "p_value": 0.72527779769788}, "vendor_2": {"status": "OK", "estimate": 0.0005237692, "se_cr1": 0.0014123959, "p_value": 0.7150869754399394}}}, {"check_id": "R7", "name": "within_cohort_event_study_pretrend", "status": "OK", "n_obs": 7448, "n_clusters_zone": 38, "estimate": -0.0004846362, "se_cr1": 0.0014952076, "ci_low": -0.0035142146, "ci_high": 0.0025449422, "p_value": 0.7476676138454587, "pct_change": -0.048452, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true, "pre_trend_p_value": 0.882082151314342, "pre_trend_pass_05": true}, {"check_id": "R8", "name": "temporal_placebo_2023_2024", "status": "OK", "n_obs": 7448, "n_clusters_zone": 38, "estimate": 0.0009348397, "se_cr1": 0.0011684033, "ci_low": -0.0014325702, "ci_high": 0.0033022495, "p_value": 0.42876012880452746, "pct_change": 0.093528, "decision": "EQUIVALENT_TO_NULL", "concordance_with_primary": true, "falsification_note": "concordance_with_primary=True means placebo failed to reject H0 (p >= 0.05)"}], "attrition": [{"step_order": "0", "rule_id": "RAW", "rule_name": "raw_input_records", "n_input": "23728", "n_excluded": "0", "n_remaining": "23728", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "1", "rule_id": "E01", "rule_name": "invalid_or_missing_core_fields", "n_input": "23728", "n_excluded": "0", "n_remaining": "23728", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "2", "rule_id": "E02", "rule_name": "exact_duplicate_record", "n_input": "23728", "n_excluded": "0", "n_remaining": "23728", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "3", "rule_id": "E03", "rule_name": "outside_observation_windows", "n_input": "23728", "n_excluded": "0", "n_remaining": "23728", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "4", "rule_id": "E04", "rule_name": "non_standard_ratecode", "n_input": "23728", "n_excluded": "0", "n_remaining": "23728", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "100.0"}, {"step_order": "5", "rule_id": "E05", "rule_name": "store_and_forward_yes", "n_input": "23728", "n_excluded": "40", "n_remaining": "23688", "pct_excluded_of_input": "0.1686", "pct_retained_of_raw": "99.8314"}, {"step_order": "6", "rule_id": "E06", "rule_name": "implausible_duration", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "7", "rule_id": "E07", "rule_name": "implausible_distance", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "8", "rule_id": "E08", "rule_name": "implausible_speed", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "9", "rule_id": "E09", "rule_name": "invalid_fare_or_payment", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "10", "rule_id": "E10", "rule_name": "excluded_special_zone", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "11", "rule_id": "E11", "rule_name": "boundary_buffer_zone", "n_input": "23688", "n_excluded": "0", "n_remaining": "23688", "pct_excluded_of_input": "0.0", "pct_retained_of_raw": "99.8314"}, {"step_order": "12", "rule_id": "E12", "rule_name": "cross_cordon_from_primary", "n_input": "23688", "n_excluded": "1344", "n_remaining": "22344", "pct_excluded_of_input": "5.6738", "pct_retained_of_raw": "94.1672"}]}}, "zones": [{"id": 1, "borough": "EWR", "zone": "Newark Airport", "service_zone": "EWR", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 2, "borough": "Queens", "zone": "Jamaica Bay", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 3, "borough": "Bronx", "zone": "Allerton/Pelham Gardens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 4, "borough": "Manhattan", "zone": "Alphabet City", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 5, "borough": "Staten Island", "zone": "Arden Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 6, "borough": "Staten Island", "zone": "Arrochar/Fort Wadsworth", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 7, "borough": "Queens", "zone": "Astoria", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 8, "borough": "Queens", "zone": "Astoria Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 9, "borough": "Queens", "zone": "Auburndale", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 10, "borough": "Queens", "zone": "Baisley Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 11, "borough": "Brooklyn", "zone": "Bath Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 12, "borough": "Manhattan", "zone": "Battery Park", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 13, "borough": "Manhattan", "zone": "Battery Park City", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 14, "borough": "Brooklyn", "zone": "Bay Ridge", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 15, "borough": "Queens", "zone": "Bay Terrace/Fort Totten", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 16, "borough": "Queens", "zone": "Bayside", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 17, "borough": "Brooklyn", "zone": "Bedford", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 18, "borough": "Bronx", "zone": "Bedford Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 19, "borough": "Queens", "zone": "Bellerose", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 20, "borough": "Bronx", "zone": "Belmont", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 21, "borough": "Brooklyn", "zone": "Bensonhurst East", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 22, "borough": "Brooklyn", "zone": "Bensonhurst West", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 23, "borough": "Staten Island", "zone": "Bloomfield/Emerson Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 24, "borough": "Manhattan", "zone": "Bloomingdale", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 25, "borough": "Brooklyn", "zone": "Boerum Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 26, "borough": "Brooklyn", "zone": "Borough Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 27, "borough": "Queens", "zone": "Breezy Point/Fort Tilden/Riis Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 28, "borough": "Queens", "zone": "Briarwood/Jamaica Hills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 29, "borough": "Brooklyn", "zone": "Brighton Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 30, "borough": "Queens", "zone": "Broad Channel", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 31, "borough": "Bronx", "zone": "Bronx Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 32, "borough": "Bronx", "zone": "Bronxdale", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 33, "borough": "Brooklyn", "zone": "Brooklyn Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 34, "borough": "Brooklyn", "zone": "Brooklyn Navy Yard", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 35, "borough": "Brooklyn", "zone": "Brownsville", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 36, "borough": "Brooklyn", "zone": "Bushwick North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 37, "borough": "Brooklyn", "zone": "Bushwick South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 38, "borough": "Queens", "zone": "Cambria Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 39, "borough": "Brooklyn", "zone": "Canarsie", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 40, "borough": "Brooklyn", "zone": "Carroll Gardens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 41, "borough": "Manhattan", "zone": "Central Harlem", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 42, "borough": "Manhattan", "zone": "Central Harlem North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 43, "borough": "Manhattan", "zone": "Central Park", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 44, "borough": "Staten Island", "zone": "Charleston/Tottenville", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 45, "borough": "Manhattan", "zone": "Chinatown", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 46, "borough": "Bronx", "zone": "City Island", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 47, "borough": "Bronx", "zone": "Claremont/Bathgate", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 48, "borough": "Manhattan", "zone": "Clinton East", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": true, "outer": false}, {"id": 49, "borough": "Brooklyn", "zone": "Clinton Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 50, "borough": "Manhattan", "zone": "Clinton West", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": true, "outer": false}, {"id": 51, "borough": "Bronx", "zone": "Co-Op City", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 52, "borough": "Brooklyn", "zone": "Cobble Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 53, "borough": "Queens", "zone": "College Point", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 54, "borough": "Brooklyn", "zone": "Columbia Street", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 55, "borough": "Brooklyn", "zone": "Coney Island", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 56, "borough": "Queens", "zone": "Corona", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 57, "borough": "Queens", "zone": "Corona", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 58, "borough": "Bronx", "zone": "Country Club", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 59, "borough": "Bronx", "zone": "Crotona Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 60, "borough": "Bronx", "zone": "Crotona Park East", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 61, "borough": "Brooklyn", "zone": "Crown Heights North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 62, "borough": "Brooklyn", "zone": "Crown Heights South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 63, "borough": "Brooklyn", "zone": "Cypress Hills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 64, "borough": "Queens", "zone": "Douglaston", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 65, "borough": "Brooklyn", "zone": "Downtown Brooklyn/MetroTech", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 66, "borough": "Brooklyn", "zone": "DUMBO/Vinegar Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 67, "borough": "Brooklyn", "zone": "Dyker Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 68, "borough": "Manhattan", "zone": "East Chelsea", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 69, "borough": "Bronx", "zone": "East Concourse/Concourse Village", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 70, "borough": "Queens", "zone": "East Elmhurst", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 71, "borough": "Brooklyn", "zone": "East Flatbush/Farragut", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 72, "borough": "Brooklyn", "zone": "East Flatbush/Remsen Village", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 73, "borough": "Queens", "zone": "East Flushing", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 74, "borough": "Manhattan", "zone": "East Harlem North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 75, "borough": "Manhattan", "zone": "East Harlem South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 76, "borough": "Brooklyn", "zone": "East New York", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 77, "borough": "Brooklyn", "zone": "East New York/Pennsylvania Avenue", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 78, "borough": "Bronx", "zone": "East Tremont", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 79, "borough": "Manhattan", "zone": "East Village", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 80, "borough": "Brooklyn", "zone": "East Williamsburg", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 81, "borough": "Bronx", "zone": "Eastchester", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 82, "borough": "Queens", "zone": "Elmhurst", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 83, "borough": "Queens", "zone": "Elmhurst/Maspeth", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 84, "borough": "Staten Island", "zone": "Eltingville/Annadale/Prince's Bay", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 85, "borough": "Brooklyn", "zone": "Erasmus", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 86, "borough": "Queens", "zone": "Far Rockaway", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 87, "borough": "Manhattan", "zone": "Financial District North", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 88, "borough": "Manhattan", "zone": "Financial District South", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 89, "borough": "Brooklyn", "zone": "Flatbush/Ditmas Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 90, "borough": "Manhattan", "zone": "Flatiron", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 91, "borough": "Brooklyn", "zone": "Flatlands", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 92, "borough": "Queens", "zone": "Flushing", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 93, "borough": "Queens", "zone": "Flushing Meadows-Corona Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 94, "borough": "Bronx", "zone": "Fordham South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 95, "borough": "Queens", "zone": "Forest Hills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 96, "borough": "Queens", "zone": "Forest Park/Highland Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 97, "borough": "Brooklyn", "zone": "Fort Greene", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 98, "borough": "Queens", "zone": "Fresh Meadows", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 99, "borough": "Staten Island", "zone": "Freshkills Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 100, "borough": "Manhattan", "zone": "Garment District", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 101, "borough": "Queens", "zone": "Glen Oaks", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 102, "borough": "Queens", "zone": "Glendale", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 103, "borough": "Manhattan", "zone": "Governor's Island/Ellis Island/Liberty Island", "service_zone": "Yellow Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 104, "borough": "Manhattan", "zone": "Governor's Island/Ellis Island/Liberty Island", "service_zone": "Yellow Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 105, "borough": "Manhattan", "zone": "Governor's Island/Ellis Island/Liberty Island", "service_zone": "Yellow Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 106, "borough": "Brooklyn", "zone": "Gowanus", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 107, "borough": "Manhattan", "zone": "Gramercy", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 108, "borough": "Brooklyn", "zone": "Gravesend", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 109, "borough": "Staten Island", "zone": "Great Kills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 110, "borough": "Staten Island", "zone": "Great Kills Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 111, "borough": "Brooklyn", "zone": "Green-Wood Cemetery", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 112, "borough": "Brooklyn", "zone": "Greenpoint", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 113, "borough": "Manhattan", "zone": "Greenwich Village North", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 114, "borough": "Manhattan", "zone": "Greenwich Village South", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 115, "borough": "Staten Island", "zone": "Grymes Hill/Clifton", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 116, "borough": "Manhattan", "zone": "Hamilton Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 117, "borough": "Queens", "zone": "Hammels/Arverne", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 118, "borough": "Staten Island", "zone": "Heartland Village/Todt Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 119, "borough": "Bronx", "zone": "Highbridge", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 120, "borough": "Manhattan", "zone": "Highbridge Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 121, "borough": "Queens", "zone": "Hillcrest/Pomonok", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 122, "borough": "Queens", "zone": "Hollis", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 123, "borough": "Brooklyn", "zone": "Homecrest", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 124, "borough": "Queens", "zone": "Howard Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 125, "borough": "Manhattan", "zone": "Hudson Sq", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 126, "borough": "Bronx", "zone": "Hunts Point", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 127, "borough": "Manhattan", "zone": "Inwood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 128, "borough": "Manhattan", "zone": "Inwood Hill Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 129, "borough": "Queens", "zone": "Jackson Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 130, "borough": "Queens", "zone": "Jamaica", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 131, "borough": "Queens", "zone": "Jamaica Estates", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 132, "borough": "Queens", "zone": "JFK Airport", "service_zone": "Airports", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 133, "borough": "Brooklyn", "zone": "Kensington", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 134, "borough": "Queens", "zone": "Kew Gardens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 135, "borough": "Queens", "zone": "Kew Gardens Hills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 136, "borough": "Bronx", "zone": "Kingsbridge Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 137, "borough": "Manhattan", "zone": "Kips Bay", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 138, "borough": "Queens", "zone": "LaGuardia Airport", "service_zone": "Airports", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 139, "borough": "Queens", "zone": "Laurelton", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 140, "borough": "Manhattan", "zone": "Lenox Hill East", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 141, "borough": "Manhattan", "zone": "Lenox Hill West", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 142, "borough": "Manhattan", "zone": "Lincoln Square East", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 143, "borough": "Manhattan", "zone": "Lincoln Square West", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 144, "borough": "Manhattan", "zone": "Little Italy/NoLiTa", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 145, "borough": "Queens", "zone": "Long Island City/Hunters Point", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 146, "borough": "Queens", "zone": "Long Island City/Queens Plaza", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 147, "borough": "Bronx", "zone": "Longwood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 148, "borough": "Manhattan", "zone": "Lower East Side", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 149, "borough": "Brooklyn", "zone": "Madison", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 150, "borough": "Brooklyn", "zone": "Manhattan Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 151, "borough": "Manhattan", "zone": "Manhattan Valley", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 152, "borough": "Manhattan", "zone": "Manhattanville", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 153, "borough": "Manhattan", "zone": "Marble Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 154, "borough": "Brooklyn", "zone": "Marine Park/Floyd Bennett Field", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 155, "borough": "Brooklyn", "zone": "Marine Park/Mill Basin", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 156, "borough": "Staten Island", "zone": "Mariners Harbor", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 157, "borough": "Queens", "zone": "Maspeth", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 158, "borough": "Manhattan", "zone": "Meatpacking/West Village West", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 159, "borough": "Bronx", "zone": "Melrose South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 160, "borough": "Queens", "zone": "Middle Village", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 161, "borough": "Manhattan", "zone": "Midtown Center", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 162, "borough": "Manhattan", "zone": "Midtown East", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": true, "outer": false}, {"id": 163, "borough": "Manhattan", "zone": "Midtown North", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": true, "outer": false}, {"id": 164, "borough": "Manhattan", "zone": "Midtown South", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 165, "borough": "Brooklyn", "zone": "Midwood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 166, "borough": "Manhattan", "zone": "Morningside Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 167, "borough": "Bronx", "zone": "Morrisania/Melrose", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 168, "borough": "Bronx", "zone": "Mott Haven/Port Morris", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 169, "borough": "Bronx", "zone": "Mount Hope", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 170, "borough": "Manhattan", "zone": "Murray Hill", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 171, "borough": "Queens", "zone": "Murray Hill-Queens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 172, "borough": "Staten Island", "zone": "New Dorp/Midland Beach", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 173, "borough": "Queens", "zone": "North Corona", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 174, "borough": "Bronx", "zone": "Norwood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 175, "borough": "Queens", "zone": "Oakland Gardens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 176, "borough": "Staten Island", "zone": "Oakwood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 177, "borough": "Brooklyn", "zone": "Ocean Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 178, "borough": "Brooklyn", "zone": "Ocean Parkway South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 179, "borough": "Queens", "zone": "Old Astoria", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 180, "borough": "Queens", "zone": "Ozone Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 181, "borough": "Brooklyn", "zone": "Park Slope", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 182, "borough": "Bronx", "zone": "Parkchester", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 183, "borough": "Bronx", "zone": "Pelham Bay", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 184, "borough": "Bronx", "zone": "Pelham Bay Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 185, "borough": "Bronx", "zone": "Pelham Parkway", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 186, "borough": "Manhattan", "zone": "Penn Station/Madison Sq West", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 187, "borough": "Staten Island", "zone": "Port Richmond", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 188, "borough": "Brooklyn", "zone": "Prospect-Lefferts Gardens", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 189, "borough": "Brooklyn", "zone": "Prospect Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 190, "borough": "Brooklyn", "zone": "Prospect Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 191, "borough": "Queens", "zone": "Queens Village", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 192, "borough": "Queens", "zone": "Queensboro Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 193, "borough": "Queens", "zone": "Queensbridge/Ravenswood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 194, "borough": "Manhattan", "zone": "Randalls Island", "service_zone": "Yellow Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 195, "borough": "Brooklyn", "zone": "Red Hook", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 196, "borough": "Queens", "zone": "Rego Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 197, "borough": "Queens", "zone": "Richmond Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 198, "borough": "Queens", "zone": "Ridgewood", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 199, "borough": "Bronx", "zone": "Rikers Island", "service_zone": "Boro Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 200, "borough": "Bronx", "zone": "Riverdale/North Riverdale/Fieldston", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 201, "borough": "Queens", "zone": "Rockaway Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 202, "borough": "Manhattan", "zone": "Roosevelt Island", "service_zone": "Boro Zone", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 203, "borough": "Queens", "zone": "Rosedale", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 204, "borough": "Staten Island", "zone": "Rossville/Woodrow", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 205, "borough": "Queens", "zone": "Saint Albans", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 206, "borough": "Staten Island", "zone": "Saint George/New Brighton", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 207, "borough": "Queens", "zone": "Saint Michaels Cemetery/Woodside", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 208, "borough": "Bronx", "zone": "Schuylerville/Edgewater Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 209, "borough": "Manhattan", "zone": "Seaport", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 210, "borough": "Brooklyn", "zone": "Sheepshead Bay", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 211, "borough": "Manhattan", "zone": "SoHo", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 212, "borough": "Bronx", "zone": "Soundview/Bruckner", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 213, "borough": "Bronx", "zone": "Soundview/Castle Hill", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 214, "borough": "Staten Island", "zone": "South Beach/Dongan Hills", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 215, "borough": "Queens", "zone": "South Jamaica", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 216, "borough": "Queens", "zone": "South Ozone Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 217, "borough": "Brooklyn", "zone": "South Williamsburg", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 218, "borough": "Queens", "zone": "Springfield Gardens North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 219, "borough": "Queens", "zone": "Springfield Gardens South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 220, "borough": "Bronx", "zone": "Spuyten Duyvil/Kingsbridge", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 221, "borough": "Staten Island", "zone": "Stapleton", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 222, "borough": "Brooklyn", "zone": "Starrett City", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 223, "borough": "Queens", "zone": "Steinway", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 224, "borough": "Manhattan", "zone": "Stuy Town/Peter Cooper Village", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 225, "borough": "Brooklyn", "zone": "Stuyvesant Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 226, "borough": "Queens", "zone": "Sunnyside", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 227, "borough": "Brooklyn", "zone": "Sunset Park East", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 228, "borough": "Brooklyn", "zone": "Sunset Park West", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 229, "borough": "Manhattan", "zone": "Sutton Place/Turtle Bay North", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": true, "outer": false}, {"id": 230, "borough": "Manhattan", "zone": "Times Sq/Theatre District", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 231, "borough": "Manhattan", "zone": "TriBeCa/Civic Center", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 232, "borough": "Manhattan", "zone": "Two Bridges/Seward Park", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 233, "borough": "Manhattan", "zone": "UN/Turtle Bay South", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 234, "borough": "Manhattan", "zone": "Union Sq", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 235, "borough": "Bronx", "zone": "University Heights/Morris Heights", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 236, "borough": "Manhattan", "zone": "Upper East Side North", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 237, "borough": "Manhattan", "zone": "Upper East Side South", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 238, "borough": "Manhattan", "zone": "Upper West Side North", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 239, "borough": "Manhattan", "zone": "Upper West Side South", "service_zone": "Yellow Zone", "role": "BOUNDARY_BUFFER", "donut": false, "outer": false}, {"id": 240, "borough": "Bronx", "zone": "Van Cortlandt Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 241, "borough": "Bronx", "zone": "Van Cortlandt Village", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 242, "borough": "Bronx", "zone": "Van Nest/Morris Park", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 243, "borough": "Manhattan", "zone": "Washington Heights North", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 244, "borough": "Manhattan", "zone": "Washington Heights South", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 245, "borough": "Staten Island", "zone": "West Brighton", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 246, "borough": "Manhattan", "zone": "West Chelsea/Hudson Yards", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 247, "borough": "Bronx", "zone": "West Concourse", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 248, "borough": "Bronx", "zone": "West Farms/Bronx River", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 249, "borough": "Manhattan", "zone": "West Village", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 250, "borough": "Bronx", "zone": "Westchester Village/Unionport", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 251, "borough": "Staten Island", "zone": "Westerleigh", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 252, "borough": "Queens", "zone": "Whitestone", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 253, "borough": "Queens", "zone": "Willets Point", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 254, "borough": "Bronx", "zone": "Williamsbridge/Olinville", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 255, "borough": "Brooklyn", "zone": "Williamsburg (North Side)", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 256, "borough": "Brooklyn", "zone": "Williamsburg (South Side)", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 257, "borough": "Brooklyn", "zone": "Windsor Terrace", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 258, "borough": "Queens", "zone": "Woodhaven", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 259, "borough": "Bronx", "zone": "Woodlawn/Wakefield", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 260, "borough": "Queens", "zone": "Woodside", "service_zone": "Boro Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": true}, {"id": 261, "borough": "Manhattan", "zone": "World Trade Center", "service_zone": "Yellow Zone", "role": "CBD_CORE", "donut": false, "outer": false}, {"id": 262, "borough": "Manhattan", "zone": "Yorkville East", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 263, "borough": "Manhattan", "zone": "Yorkville West", "service_zone": "Yellow Zone", "role": "NON_CBD_CONTROL", "donut": false, "outer": false}, {"id": 264, "borough": "Unknown", "zone": "N/A", "service_zone": "N/A", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}, {"id": 265, "borough": "N/A", "zone": "Outside of NYC", "service_zone": "N/A", "role": "EXCLUDED_SPECIAL", "donut": false, "outer": false}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById('payload-data').textContent);
+    let currentFixture = 'effect_dgp';
+    let currentTab = 'manifest';
+
+    const DECISION_INFO = [
+      { id: 'SUBSTANTIVE_EFFECT', cond: 'p < 0.05 & 95% CI outside ±2%', desc: 'Statistically reliable and practically meaningful speed effect.' },
+      { id: 'STATISTICALLY_NONZERO_AMBIGUOUS', cond: 'p < 0.05 & CI overlaps ±2%', desc: 'Nonzero effect, but magnitude vs. 2% SESOI is uncertain.' },
+      { id: 'EQUIVALENT_TO_NULL', cond: 'p ≥ 0.05 & TOST p < 0.05', desc: 'Falsifies a ≥2% congestion speed effect in either direction.' },
+      { id: 'INCONCLUSIVE', cond: 'p ≥ 0.05 & TOST p ≥ 0.05', desc: 'Underpowered to distinguish null from a ≥2% effect.' },
+    ];
+
+    function fmtNum(v, d = 5) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      const n = Number(v);
+      return (n >= 0 ? '+' : '') + n.toFixed(d);
+    }
+    function fmtP(p) {
+      const n = Number(p);
+      if (n < 0.0001) return n.toExponential(2);
+      return n.toFixed(4);
+    }
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+    function esc(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const tooltip = document.getElementById('tooltip');
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = '1';
+      const x = Math.min(evt.clientX + 14, window.innerWidth - 295);
+      const y = Math.min(evt.clientY + 14, window.innerHeight - 140);
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    }
+    function hideTip() { tooltip.style.opacity = '0'; }
+
+    function svgEl(tag, attrs = {}, parent = null) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      if (parent) parent.appendChild(el);
+      return el;
+    }
+
+    function initBanner() {
+      document.getElementById('bannerStudy').textContent = `${DATA.plan.study_id} · v${DATA.plan.version}`;
+      document.getElementById('bannerLock').textContent = `${DATA.plan.status} · ${DATA.lock_check.checked}/${DATA.lock_check.checked} SHA-256 ${DATA.lock_check.passed ? 'OK' : 'FAIL'}`;
+      document.getElementById('bannerEnv').textContent = `Python ${DATA.env_lock.python_version} · Env Lock ${DATA.env_check.passed ? 'OK' : 'FAIL'}`;
+    }
+
+    function selectFixture(key) {
+      currentFixture = key;
+      document.getElementById('btnEffect').classList.toggle('active', key === 'effect_dgp');
+      document.getElementById('btnNull').classList.toggle('active', key === 'null_dgp');
+      renderAll();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const dark = html.getAttribute('data-theme') !== 'dark';
+      html.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.getElementById('themeToggle').textContent = dark ? 'Light mode' : 'Dark mode';
+      renderAll();
+    }
+
+    function renderKPIs(b) {
+      const p = b.primary;
+      const isEffect = p.decision === 'SUBSTANTIVE_EFFECT';
+      const badgeCls = isEffect ? 'pill-teal' : (p.decision === 'EQUIVALENT_TO_NULL' ? 'pill-blue' : 'pill-amber');
+      const cards = [
+        {
+          label: 'Primary P1 Estimate (log mph)',
+          value: `${fmtNum(p.estimate, 5)}`,
+          meta: `${fmtNum(p.pct_change, 2)}% (${fmtNum(p.pct_change_ci_low, 2)}% to ${fmtNum(p.pct_change_ci_high, 2)}%) · ${fmtNum(p.implied_mph_change, 3)} mph`,
+        },
+        {
+          label: 'Pre-Registered Decision',
+          value: `<span class="pill ${badgeCls}" style="font-size:13px;padding:6px 12px;">${esc(p.decision)}</span>`,
+          meta: `CR1 p = ${fmtP(p.p_value)} · WCR boot p = ${fmtP(p.p_wild_bootstrap)} · TOST p = ${fmtP(p.tost_p_value)}`,
+        },
+        {
+          label: 'Precision & Power (80% MDE)',
+          value: `${p.mde_80.toFixed(5)}`,
+          meta: `SE(CR1) = ${p.se_cr1.toFixed(5)} · SE(2-way) = ${p.se_two_way.toFixed(5)} · Std. eff = ${fmtNum(p.standardized_effect_sd, 3)} SD`,
+        },
+        {
+          label: 'Sample & Output Contracts',
+          value: `${p.n_obs.toLocaleString()} cells`,
+          meta: `${p.n_clusters_zone} zones · ${p.n_clusters_date} dates · Contracts: PASS (${DATA.expected_contracts[currentFixture === 'effect_dgp' ? 'effect_dgp_contract' : 'null_dgp_contract'].checks_passed} checks)`,
+        },
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="card">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-meta">${c.meta}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderEventStudy(b) {
+      const es = b.event_study;
+      const sesoi = DATA.plan.sesoi_log;
+      const badge = document.getElementById('pretrendBadge');
+      badge.className = 'pill ' + (es.pre_trend_pass_05 ? 'pill-teal' : 'pill-rose');
+      badge.textContent = `Pre-trend Wald=${es.pre_trend_wald_stat.toFixed(2)} (df=${es.pre_trend_df}, p=${fmtP(es.pre_trend_p_value)}) · ${es.pre_trend_pass_05 ? 'PASS' : 'FAIL'}`;
+
+      const W = 680, H = 310, ml = 58, mr = 20, mt = 20, mb = 42;
+      const pw = W - ml - mr, ph = H - mt - mb;
+      const coeffs = es.coefficients;
+      const minY = Math.min(-sesoi * 1.35, ...coeffs.map(c => c.ci_low)) - 0.004;
+      const maxY = Math.max(sesoi * 1.35, ...coeffs.map(c => c.ci_high)) + 0.004;
+      const xs = i => ml + (i / (coeffs.length - 1)) * pw;
+      const ys = v => mt + ((maxY - v) / (maxY - minY)) * ph;
+
+      const wrap = document.getElementById('eventStudyWrap');
+      wrap.innerHTML = '';
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, wrap);
+
+      // SESOI band
+      svgEl('rect', {
+        x: ml, y: ys(sesoi), width: pw, height: Math.max(0, ys(-sesoi) - ys(sesoi)),
+        fill: cssVar('--sesoi-fill')
+      }, svg);
+
+      // Grid lines
+      const nTicks = 5;
+      for (let t = 0; t <= nTicks; t++) {
+        const val = minY + (t / nTicks) * (maxY - minY);
+        const y = ys(val);
+        svgEl('line', { x1: ml, x2: W - mr, y1: y, y2: y, stroke: cssVar('--grid'), 'stroke-width': 1 }, svg);
+        const lbl = svgEl('text', { x: ml - 8, y: y + 4, 'text-anchor': 'end', fill: cssVar('--text-subtle'), 'font-size': 11 }, svg);
+        lbl.textContent = (val >= 0 ? '+' : '') + val.toFixed(3);
+      }
+
+      // Zero line
+      svgEl('line', { x1: ml, x2: W - mr, y1: ys(0), y2: ys(0), stroke: cssVar('--text-muted'), 'stroke-width': 1.2, 'stroke-dasharray': '4,3' }, svg);
+
+      // Launch line between k=-1 (index 5) and k=0 (index 6)
+      const launchIdx = coeffs.findIndex(c => c.event_week === 0);
+      if (launchIdx > 0) {
+        const lx = (xs(launchIdx - 1) + xs(launchIdx)) / 2;
+        svgEl('line', { x1: lx, x2: lx, y1: mt, y2: H - mb, stroke: cssVar('--rose'), 'stroke-width': 1.6, 'stroke-dasharray': '5,4' }, svg);
+        const ltxt = svgEl('text', { x: lx + 5, y: mt + 12, fill: cssVar('--rose'), 'font-size': 10.5, 'font-weight': 700 }, svg);
+        ltxt.textContent = 'CRZ Launch';
+      }
+
+      // Connecting line
+      const pathD = coeffs.map((c, i) => `${i === 0 ? 'M' : 'L'} ${xs(i).toFixed(1)} ${ys(c.estimate).toFixed(1)}`).join(' ');
+      svgEl('path', { d: pathD, fill: 'none', stroke: cssVar('--border-strong'), 'stroke-width': 1.8 }, svg);
+
+      // CIs and points
+      coeffs.forEach((c, i) => {
+        const cx = xs(i), cy = ys(c.estimate);
+        const color = c.event_week < 0 ? cssVar('--slate') : cssVar('--accent');
+        if (!c.is_reference) {
+          svgEl('line', { x1: cx, x2: cx, y1: ys(c.ci_low), y2: ys(c.ci_high), stroke: color, 'stroke-width': 2 }, svg);
+          svgEl('line', { x1: cx - 4, x2: cx + 4, y1: ys(c.ci_low), y2: ys(c.ci_low), stroke: color, 'stroke-width': 1.8 }, svg);
+          svgEl('line', { x1: cx - 4, x2: cx + 4, y1: ys(c.ci_high), y2: ys(c.ci_high), stroke: color, 'stroke-width': 1.8 }, svg);
+        }
+        const dot = svgEl('circle', { cx, cy, r: c.is_reference ? 4.5 : 5.2, fill: c.is_reference ? cssVar('--surface') : color, stroke: color, 'stroke-width': 2 }, svg);
+        const hit = svgEl('rect', { x: cx - 18, y: mt, width: 36, height: ph, fill: 'transparent', style: 'cursor:pointer;' }, svg);
+        const tipHtml = `<strong>Event week k = ${c.event_week}${c.is_reference ? ' (ref)' : ''}</strong><br/>` +
+          `Estimate: ${fmtNum(c.estimate, 5)} log mph<br/>` +
+          `95% CI: [${fmtNum(c.ci_low, 5)}, ${fmtNum(c.ci_high, 5)}]<br/>` +
+          `SE (CR1): ${c.se_cr1.toFixed(5)} · p = ${fmtP(c.p_value)}`;
+        hit.addEventListener('mousemove', e => { dot.setAttribute('r', '7'); showTip(e, tipHtml); });
+        hit.addEventListener('mouseleave', () => { dot.setAttribute('r', c.is_reference ? '4.5' : '5.2'); hideTip(); });
+
+        const xl = svgEl('text', { x: cx, y: H - mb + 17, 'text-anchor': 'middle', fill: cssVar('--text-subtle'), 'font-size': 11 }, svg);
+        xl.textContent = (c.event_week >= 0 ? '+' : '') + c.event_week;
+      });
+
+      const ax = svgEl('text', { x: ml + pw / 2, y: H - 6, 'text-anchor': 'middle', fill: cssVar('--text-muted'), 'font-size': 11.5, 'font-weight': 600 }, svg);
+      ax.textContent = 'Event Week k (relative to 2024-12-15..21 reference week)';
+    }
+
+    function renderMechanism(b) {
+      const m = b.mechanism;
+      const offpeak = m.offpeak_did_estimate;
+      const ddd = m.estimate;
+      const peakTotal = offpeak + ddd;
+
+      const badge = document.getElementById('mechBadge');
+      badge.className = 'pill ' + (m.p_value < 0.05 ? 'pill-teal' : 'pill-slate');
+      badge.textContent = `DDD p = ${fmtP(m.p_value)}`;
+
+      const items = [
+        { label: 'Off-Peak Base\n(CBD×Post)', val: offpeak, color: cssVar('--slate'), sub: '$2.25 car toll hrs' },
+        { label: 'Peak Total\n(Base + DDD)', val: peakTotal, color: cssVar('--blue'), sub: '$9.00 car toll hrs' },
+        { label: 'Peak − Off-Peak\n(M1 DDD)', val: ddd, color: cssVar('--accent'), sub: `p = ${fmtP(m.p_value)}` },
+      ];
+
+      const W = 440, H = 235, ml = 54, mr = 18, mt = 24, mb = 52;
+      const pw = W - ml - mr, ph = H - mt - mb;
+      const absMax = Math.max(0.015, ...items.map(it => Math.abs(it.val))) * 1.25;
+      const minY = Math.min(-0.006, ...items.map(it => it.val)) - 0.003;
+      const maxY = Math.max(0.01, absMax);
+      const ys = v => mt + ((maxY - v) / (maxY - minY)) * ph;
+
+      const wrap = document.getElementById('mechanismWrap');
+      wrap.innerHTML = '';
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, wrap);
+
+      svgEl('line', { x1: ml, x2: W - mr, y1: ys(0), y2: ys(0), stroke: cssVar('--text-muted'), 'stroke-width': 1.2 }, svg);
+      for (const tv of [minY, 0, maxY / 2, maxY]) {
+        const y = ys(tv);
+        if (tv !== 0) svgEl('line', { x1: ml, x2: W - mr, y1: y, y2: y, stroke: cssVar('--grid'), 'stroke-width': 1 }, svg);
+        const tl = svgEl('text', { x: ml - 7, y: y + 4, 'text-anchor': 'end', fill: cssVar('--text-subtle'), 'font-size': 10.5 }, svg);
+        tl.textContent = (tv >= 0 ? '+' : '') + tv.toFixed(3);
+      }
+
+      const bw = 68;
+      const step = pw / items.length;
+      items.forEach((it, idx) => {
+        const cx = ml + step * (idx + 0.5);
+        const y0 = ys(0), y1 = ys(it.val);
+        const rect = svgEl('rect', {
+          x: cx - bw / 2, y: Math.min(y0, y1), width: bw, height: Math.max(2, Math.abs(y1 - y0)),
+          rx: 6, fill: it.color, style: 'cursor:pointer;opacity:0.92;'
+        }, svg);
+        const tip = `<strong>${esc(it.label.replace('\n', ' '))}</strong><br/>Estimate: ${fmtNum(it.val, 5)} log mph (${fmtNum((Math.exp(it.val)-1)*100, 2)}%)<br/>${esc(it.sub)}`;
+        rect.addEventListener('mousemove', e => showTip(e, tip));
+        rect.addEventListener('mouseleave', hideTip);
+
+        const vl = svgEl('text', { x: cx, y: it.val >= 0 ? Math.min(y0, y1) - 6 : Math.max(y0, y1) + 13, 'text-anchor': 'middle', fill: cssVar('--text'), 'font-size': 11, 'font-weight': 700 }, svg);
+        vl.textContent = fmtNum(it.val, 4);
+
+        const lines = it.label.split('\n');
+        lines.forEach((ln, li) => {
+          const xl = svgEl('text', { x: cx, y: H - mb + 18 + li * 13, 'text-anchor': 'middle', fill: cssVar('--text-muted'), 'font-size': 10.8, 'font-weight': li === 0 ? 600 : 400 }, svg);
+          xl.textContent = ln;
+        });
+      });
+
+      const box = document.getElementById('mechInterpretation');
+      if (m.p_value < 0.05 && ddd > 0) {
+        box.innerHTML = `<strong>Mechanism supported (synthetic):</strong> Speed gains are <strong>${fmtNum(m.pct_diff_peak_vs_offpeak, 2)}%</strong> larger during peak <strong>$9</strong> car-toll hours than overnight <strong>$2.25</strong> hours (95% CI: [${fmtNum(m.ci_low, 4)}, ${fmtNum(m.ci_high, 4)}]).`;
+      } else {
+        box.innerHTML = `<strong>No peak/off-peak divergence:</strong> <span class="mono">CBD × Post × Peak = ${fmtNum(ddd, 5)}</span> (<span class="mono">p = ${fmtP(m.p_value)}</span>), consistent with the true null DGP.`;
+      }
+    }
+
+    function renderForest(b) {
+      const p = b.primary;
+      const r6 = b.robustness.find(r => r.check_id === 'R6');
+      document.getElementById('robVendorPill').textContent = r6 && r6.vendor_splits
+        ? `R6 Vendors: V1=${fmtNum(r6.vendor_splits.vendor_1.estimate, 3)} | V2=${fmtNum(r6.vendor_splits.vendor_2.estimate, 3)}`
+        : 'R6 Vendor Split OK';
+
+      const rows = [
+        { id: 'P1', label: 'P1: Primary YoY DiD', est: p.estimate, lo: p.ci_low, hi: p.ci_high, pv: p.p_value, color: cssVar('--blue'), conc: true },
+        ...b.robustness.map(r => ({
+          id: r.check_id,
+          label: `${r.check_id}: ${r.name.replace(/_/g, ' ')}`,
+          est: r.estimate, lo: r.ci_low, hi: r.ci_high, pv: r.p_value,
+          color: r.check_id === 'R8' ? cssVar('--amber') : cssVar('--accent'),
+          conc: r.concordance_with_primary,
+        }))
+      ];
+
+      const sesoi = DATA.plan.sesoi_log;
+      const W = 680, rowH = 31, mt = 18, mb = 36, ml = 232, mr = 78;
+      const H = mt + mb + rows.length * rowH;
+      const pw = W - ml - mr;
+      const minX = Math.min(-sesoi * 1.25, ...rows.map(r => r.lo)) - 0.005;
+      const maxX = Math.max(sesoi * 1.25, ...rows.map(r => r.hi)) + 0.005;
+      const xs = v => ml + ((v - minX) / (maxX - minX)) * pw;
+
+      const wrap = document.getElementById('forestWrap');
+      wrap.innerHTML = '';
+      const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, wrap);
+
+      svgEl('rect', { x: xs(-sesoi), y: mt, width: Math.max(0, xs(sesoi) - xs(-sesoi)), height: rows.length * rowH, fill: cssVar('--sesoi-fill') }, svg);
+      svgEl('line', { x1: xs(0), x2: xs(0), y1: mt, y2: mt + rows.length * rowH, stroke: cssVar('--text-muted'), 'stroke-width': 1.2, 'stroke-dasharray': '4,3' }, svg);
+
+      rows.forEach((r, i) => {
+        const cy = mt + i * rowH + rowH / 2;
+        if (i === 1) {
+          svgEl('line', { x1: 6, x2: W - 6, y1: mt + rowH, y2: mt + rowH, stroke: cssVar('--border'), 'stroke-width': 1 }, svg);
+        }
+        const lbl = svgEl('text', { x: ml - 10, y: cy + 4, 'text-anchor': 'end', fill: cssVar('--text'), 'font-size': 11.2, 'font-weight': r.id === 'P1' ? 700 : 500 }, svg);
+        lbl.textContent = r.label.length > 32 ? r.label.slice(0, 31) + '…' : r.label;
+
+        svgEl('line', { x1: xs(r.lo), x2: xs(r.hi), y1: cy, y2: cy, stroke: r.color, 'stroke-width': 2.2 }, svg);
+        svgEl('circle', { cx: xs(r.est), cy, r: r.id === 'P1' ? 5.5 : 4.5, fill: r.color }, svg);
+
+        const vl = svgEl('text', { x: W - mr + 8, y: cy + 4, fill: cssVar('--text-muted'), 'font-size': 10.6, 'font-family': 'monospace' }, svg);
+        vl.textContent = `${fmtNum(r.est, 4)}`;
+
+        const hit = svgEl('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: 'transparent', style: 'cursor:pointer;' }, svg);
+        const tip = `<strong>${esc(r.label)}</strong><br/>Estimate: ${fmtNum(r.est, 5)} (${fmtNum((Math.exp(r.est)-1)*100, 2)}%)<br/>95% CI: [${fmtNum(r.lo, 5)}, ${fmtNum(r.hi, 5)}]<br/>p = ${fmtP(r.pv)} · Concordant: ${r.conc}`;
+        hit.addEventListener('mousemove', e => showTip(e, tip));
+        hit.addEventListener('mouseleave', hideTip);
+      });
+
+      const ticks = 5;
+      for (let t = 0; t <= ticks; t++) {
+        const val = minX + (t / ticks) * (maxX - minX);
+        const x = xs(val);
+        svgEl('line', { x1: x, x2: x, y1: mt + rows.length * rowH, y2: mt + rows.length * rowH + 4, stroke: cssVar('--border-strong') }, svg);
+        const tl = svgEl('text', { x, y: H - 14, 'text-anchor': 'middle', fill: cssVar('--text-subtle'), 'font-size': 10.5 }, svg);
+        tl.textContent = (val >= 0 ? '+' : '') + val.toFixed(3);
+      }
+    }
+
+    function renderDecisionAndSecondary(b) {
+      const activeDec = b.primary.decision;
+      document.getElementById('decisionMatrix').innerHTML = DECISION_INFO.map(d => `
+        <div class="decision-cell ${d.id === activeDec ? 'active-cell' : ''}">
+          <div class="d-name">${d.id}${d.id === activeDec ? ' ✓' : ''}</div>
+          <div style="font-size:11.5px;color:var(--text-subtle);margin-bottom:3px;">${esc(d.cond)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${esc(d.desc)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('secondaryBody').innerHTML = b.secondary.map(s => `
+        <tr>
+          <td class="mono"><strong>${esc(s.endpoint_id)}</strong></td>
+          <td class="mono">${esc(s.outcome_column)}</td>
+          <td class="num">${fmtNum(s.estimate, 4)}</td>
+          <td class="num">${fmtP(s.p_value)}</td>
+          <td class="num">${fmtP(s.p_holm)}</td>
+          <td><span class="pill ${s.reject_holm_05 ? 'pill-teal' : 'pill-slate'}">${s.reject_holm_05 ? 'Reject' : 'Null'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAttrition(b) {
+      const rows = b.attrition;
+      const raw = Number(rows[0].n_input);
+      const finalRet = Number(rows[rows.length - 1].n_remaining);
+      document.getElementById('attritionDesc').textContent = `Strict monotonic conservation: ${raw.toLocaleString()} raw → ${finalRet.toLocaleString()} primary retained (${(100 * finalRet / raw).toFixed(2)}%).`;
+      document.getElementById('attritionPill').textContent = `${rows.length - 1} rules enforced`;
+
+      document.getElementById('attritionBars').innerHTML = rows.map(r => {
+        const pct = Number(r.pct_retained_of_raw);
+        const ex = Number(r.n_excluded);
+        const color = r.rule_id === 'RAW' ? 'var(--blue)' : (ex > 0 ? 'var(--amber)' : 'var(--accent)');
+        return `
+          <div class="bar-row">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(r.rule_name)}">
+              <span class="mono" style="font-weight:700;">${esc(r.rule_id)}</span>
+              <span style="color:var(--text-subtle);font-size:11.5px;"> ${esc(r.rule_name.replace(/_/g, ' '))}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(1, pct)}%;background:${color};"></div></div>
+            <div class="mono" style="text-align:right;font-size:11.5px;">${ex > 0 ? `−${ex.toLocaleString()}` : r.n_remaining.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEdgeAndCorrupt() {
+      const ec = DATA.expected_contracts.edge_cases_contract;
+      const cc = DATA.expected_contracts.corrupt_schema_contract;
+      document.getElementById('edgeBadge').textContent = `Conservation: ${ec.conservation_holds ? 'PASS' : 'FAIL'}`;
+      document.getElementById('edgeSummary').textContent =
+        `${ec.raw_count} raw rows → ${ec.retained_primary} retained, ${ec.saf_extra_captured_for_r6} SAF captured for R6, ${ec.cross_cordon_captured_for_r5} cross-cordon for R5, ${ec.excluded_e13_s1_tip_bounds} excluded by E13_S1.`;
+      document.getElementById('edgeChips').innerHTML = Object.entries(ec.excluded_by_rule).map(([k, v]) => `
+        <div class="edge-chip"><strong>${esc(k)}</strong>${v} dropped</div>
+      `).join('');
+      document.getElementById('corruptBox').innerHTML =
+        `<strong>raw_corrupt_schema.csv — Fail-fast rejected: ${cc.rejected_fail_fast}</strong><br/>` +
+        `<span class="mono" style="font-size:11.5px;">${esc(cc.error_message)}</span>`;
+    }
+
+    function renderZoneSummary() {
+      const counts = { CBD_CORE: 0, NON_CBD_CONTROL: 0, BOUNDARY_BUFFER: 0, EXCLUDED_SPECIAL: 0 };
+      DATA.zones.forEach(z => counts[z.role] = (counts[z.role] || 0) + 1);
+      const colors = { CBD_CORE: 'var(--accent)', NON_CBD_CONTROL: 'var(--blue)', BOUNDARY_BUFFER: 'var(--amber)', EXCLUDED_SPECIAL: 'var(--rose)' };
+      document.getElementById('zoneStack').innerHTML = Object.entries(counts).map(([k, v]) =>
+        `<div title="${k}: ${v}" style="width:${100 * v / 265}%;background:${colors[k]};"></div>`
+      ).join('');
+      document.getElementById('zoneLegend').innerHTML = Object.entries(counts).map(([k, v]) =>
+        `<span class="legend-item"><span class="swatch" style="background:${colors[k]};"></span>${k} (${v})</span>`
+      ).join('');
+      renderZones();
+    }
+
+    function renderZones() {
+      const q = document.getElementById('zoneSearch').value.trim().toLowerCase();
+      const role = document.getElementById('zoneRoleFilter').value;
+      const filtered = DATA.zones.filter(z => {
+        if (role !== 'ALL' && z.role !== role) return false;
+        if (!q) return true;
+        return String(z.id).includes(q) || z.borough.toLowerCase().includes(q) || z.zone.toLowerCase().includes(q);
+      });
+      const pillFor = r => r === 'CBD_CORE' ? 'pill-teal' : (r === 'NON_CBD_CONTROL' ? 'pill-blue' : (r === 'BOUNDARY_BUFFER' ? 'pill-amber' : 'pill-rose'));
+      document.getElementById('zoneBody').innerHTML = filtered.slice(0, 80).map(z => `
+        <tr>
+          <td class="mono">${z.id}</td>
+          <td>${esc(z.borough)}</td>
+          <td>${esc(z.zone)}</td>
+          <td><span class="pill ${pillFor(z.role)}">${esc(z.role)}</span></td>
+          <td style="font-size:11.5px;color:var(--text-subtle);">${z.donut ? 'donut-adj' : (z.outer ? 'outer-boro' : '—')}</td>
+        </tr>
+      `).join('') + (filtered.length > 80 ? `<tr><td colspan="5" style="text-align:center;color:var(--text-subtle);">Showing first 80 of ${filtered.length} matching zones — refine search to filter.</td></tr>` : '');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabBtnManifest').classList.toggle('active', tab === 'manifest');
+      document.getElementById('tabBtnEnv').classList.toggle('active', tab === 'env');
+      document.getElementById('tabBtnPeco').classList.toggle('active', tab === 'peco');
+      const box = document.getElementById('tabContent');
+      if (tab === 'manifest') {
+        box.innerHTML = `<table><thead><tr><th>Locked File</th><th>SHA-256 (prefix)</th></tr></thead><tbody>` +
+          DATA.lock_entries.map(e => `<tr><td class="mono">${esc(e.path)}</td><td class="mono" title="${esc(e.sha256)}">${esc(e.sha256.slice(0, 20))}…</td></tr>`).join('') +
+          `</tbody></table>`;
+      } else if (tab === 'env') {
+        const pkgs = Object.entries(DATA.env_lock.packages).map(([k, v]) =>
+          `<tr><td class="mono"><strong>${esc(k)}</strong></td><td class="mono">${esc(v.version)}</td><td class="mono">${esc(v.metadata_sha256.slice(0, 20))}…</td></tr>`
+        ).join('');
+        box.innerHTML = `<table><thead><tr><th>Component</th><th>Pinned Version</th><th>Metadata SHA-256</th></tr></thead><tbody>` +
+          `<tr><td class="mono"><strong>Python</strong></td><td class="mono">${esc(DATA.env_lock.python_version)}</td><td class="mono">${esc(DATA.env_lock.platform)}</td></tr>` +
+          pkgs + `</tbody></table>`;
+      } else {
+        const w = DATA.plan.windows;
+        box.innerHTML = `<table><thead><tr><th>Window / Rule</th><th>Locked Spec</th></tr></thead><tbody>` +
+          `<tr><td><strong>Primary YoY Pre</strong></td><td class="mono">${w.primary_yoy_did.pre_start} → ${w.primary_yoy_did.pre_end_inclusive} (8 wks)</td></tr>` +
+          `<tr><td><strong>Primary YoY Post</strong></td><td class="mono">${w.primary_yoy_did.post_start} → ${w.primary_yoy_did.post_end_inclusive} (8 wks)</td></tr>` +
+          `<tr><td><strong>Event Study Pre / Washout / Post</strong></td><td class="mono">${w.event_study_within_cohort.pre_start}..12-21 | excl 12-22..01-04 | 01-05..03-01</td></tr>` +
+          `<tr><td><strong>Placebo 2023–2024</strong></td><td class="mono">${w.placebo_2023_2024.pre_start}..12-23 vs ${w.placebo_2023_2024.post_start}..03-02</td></tr>` +
+          `<tr><td><strong>Toll Policy</strong></td><td>Taxi $${DATA.plan.yellow_taxi_fee_usd.toFixed(2)} | Car $${DATA.plan.private_peak_usd.toFixed(2)} peak / $${DATA.plan.private_overnight_usd.toFixed(2)} overnight</td></tr>` +
+          `<tr><td><strong>SESOI</strong></td><td class="mono">±${DATA.plan.sesoi_pct}% (±${DATA.plan.sesoi_log.toFixed(5)} log mph)</td></tr>` +
+          `</tbody></table>`;
+      }
+    }
+
+    function renderAll() {
+      const b = DATA.fixtures[currentFixture];
+      renderKPIs(b);
+      renderEventStudy(b);
+      renderMechanism(b);
+      renderForest(b);
+      renderDecisionAndSecondary(b);
+      renderAttrition(b);
+      switchTab(currentTab);
+    }
+
+    initBanner();
+    renderEdgeAndCorrupt();
+    renderZoneSummary();
+    renderAll();
+  </script>
+</body>
+</html>
